@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JociTube</title>
+  <style>
+    :root {
+      --primary: #C43F36;
+      --on-primary: #FFFFFF;
+      --primary-container: #FFDAD4;
+      --on-primary-container: #3B0A06;
+      --surface: #FFF8F6;
+      --surface-container: #F7F2F0;
+      --surface-container-high: #F0EAE8;
+      --on-surface: #1C1B1B;
+      --on-surface-variant: #534341;
+      --outline: #806662;
+      --error: #BA1A1A;
+      --success: #1B7F4E;
+      --scrim: rgba(28, 27, 27, 0.40);
+      --header: #C43F36;
+      --on-header: #FFFFFF;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 28px;
+      --radius-full: 999px;
+      --font: Roboto, system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #FFB4A8;
+        --on-primary: #3B0A06;
+        --primary-container: #7A2D26;
+        --on-primary-container: #FFDAD4;
+        --surface: #1A1615;
+        --surface-container: #201A19;
+        --surface-container-high: #2B2221;
+        --on-surface: #F0DEDA;
+        --on-surface-variant: #D8C2BD;
+        --outline: #A08C89;
+        --error: #FFB4AB;
+        --success: #7FDBA8;
+        --scrim: rgba(28, 27, 27, 0.60);
+        --header: #1A1615;
+        --on-header: #FFB4A8;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: #C8C2BE;
+      color: var(--on-surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+    .desktop-note {
+      font: 400 13px/18px var(--font);
+      color: #534341;
+      text-align: center;
+      max-width: 390px;
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      border-radius: 0;
+      box-shadow: 0 16px 48px rgba(28, 27, 27, 0.28);
+    }
+    html.capture body {
+      background: #000;
+      display: block;
+      min-height: 0;
+    }
+    html.capture .desktop-note { display: none; }
+    html.capture .phone {
+      box-shadow: none;
+      margin: 0;
+    }
+
+    .status {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 4;
+      height: 48px;
+      padding: 0 24px 0 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      background: var(--header);
+      color: var(--on-header);
+      padding-bottom: 10px;
+    }
+    .status-time { font: 500 14px/16px var(--font); letter-spacing: 0.1px; }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+    .status-icons svg { display: block; fill: currentColor; }
+
+    .app-bar {
+      background: var(--header);
+      color: var(--on-header);
+      padding: 0 16px 12px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+    }
+    .wordmark {
+      font: 600 22px/28px var(--font);
+      letter-spacing: 0;
+      color: var(--on-header);
+    }
+    .wordmark span { font-weight: 500; opacity: 0.92; }
+
+    .search-wrap {
+      background: var(--header);
+      padding: 0 16px 16px;
+    }
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 8px 0 16px;
+      background: var(--surface-container-high);
+      border-radius: var(--radius-lg);
+      color: var(--on-surface);
+    }
+    .search svg { flex: 0 0 24px; fill: var(--on-surface-variant); }
+    .search input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font: 400 16px/24px var(--font);
+      letter-spacing: 0.5px;
+      outline: none;
+      min-width: 0;
+    }
+    .search input::placeholder { color: var(--on-surface-variant); }
+    .search-clear {
+      width: 48px; height: 48px; margin-right: -8px;
+      border: 0; background: transparent; color: var(--on-surface-variant);
+      border-radius: var(--radius-full); cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+    }
+    .search-clear.visible { display: flex; }
+
+    .screen { display: none; position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding-bottom: 114px; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; }
+    .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+
+    .link-chip {
+      display: none;
+      margin: 16px 16px 0;
+      padding: 12px 8px 12px 16px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--radius-lg);
+      align-items: center;
+      gap: 8px;
+    }
+    .link-chip.show { display: flex; }
+    .link-chip .chip-text { flex: 1; min-width: 0; }
+    .link-chip .chip-title { font: 500 14px/20px var(--font); letter-spacing: 0.1px; }
+    .link-chip .chip-sub {
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.9;
+    }
+    .text-btn {
+      min-width: 48px; min-height: 48px;
+      padding: 0 12px; border: 0; background: transparent;
+      color: var(--on-primary-container);
+      font: 500 14px/20px var(--font); letter-spacing: 0.1px;
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .icon-btn {
+      width: 48px; height: 48px; flex: 0 0 48px;
+      border: 0; background: transparent; color: inherit;
+      border-radius: var(--radius-full); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn svg, .text-btn svg { fill: currentColor; display: block; }
+    .icon-btn:focus-visible, .text-btn:focus-visible, .filled-btn:focus-visible,
+    .search input:focus-visible, .seg-btn:focus-visible, .site:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .sites {
+      display: flex;
+      gap: 8px;
+      padding: 16px 16px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sites::-webkit-scrollbar { display: none; }
+    .site {
+      flex: 0 0 80px;
+      width: 80px;
+      border: 0; background: transparent;
+      cursor: pointer; color: var(--on-surface);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 0;
+    }
+    .site-mark {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-full);
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      display: flex; align-items: center; justify-content: center;
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      border: 1px solid color-mix(in srgb, var(--outline) 35%, transparent);
+    }
+    .site-name { font: 500 12px/16px var(--font); letter-spacing: 0; color: var(--on-surface-variant); text-align: center; width: 100%; }
+
+    .section-label {
+      padding: 24px 16px 8px;
+      font: 500 14px/20px var(--font);
+      letter-spacing: 0.1px;
+      color: var(--on-surface-variant);
+    }
+
+    .feed { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #C98980, #8E4A43);
+    }
+    .thumb.t2 { background: linear-gradient(135deg, #8FA38A, #3F6B52); }
+    .thumb.t3 { background: linear-gradient(135deg, #8A9BB5, #3D4E6E); }
+    .thumb.t4 { background: linear-gradient(135deg, #C4A56A, #7A5A28); }
+    .thumb.t5 { background: linear-gradient(135deg, #A78A9A, #5A3C4C); }
+    .duration {
+      position: absolute; left: 8px; bottom: 8px;
+      background: rgba(28, 27, 27, 0.82); color: #FFF;
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      padding: 2px 6px; border-radius: var(--radius-sm);
+    }
+    .card-body {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 8px 4px 8px 12px; min-height: 64px;
+    }
+    .card-meta { flex: 1; min-width: 0; padding-top: 4px; }
+    .title-2 {
+      font: 500 16px/24px var(--font); letter-spacing: 0.15px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta-1 {
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+      color: var(--on-surface-variant);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dl-fab {
+      width: 48px; height: 48px; flex: 0 0 48px;
+      border: 0; border-radius: var(--radius-full);
+      background: var(--primary); color: var(--on-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .dl-fab svg { fill: currentColor; }
+
+    .result-list { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .result {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 72px;
+      padding: 8px 4px 8px 0;
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+    }
+    .result .r-thumb {
+      width: 56px; height: 56px; flex: 0 0 56px; margin-left: 8px;
+      border-radius: var(--radius-sm); position: relative; overflow: hidden;
+    }
+    .result .r-thumb .duration { left: 4px; bottom: 4px; padding: 0 4px; }
+    .result .r-meta { flex: 1; min-width: 0; }
+
+    .empty {
+      padding: 48px 32px;
+      text-align: center;
+      color: var(--on-surface-variant);
+      font: 400 16px/24px var(--font); letter-spacing: 0.5px;
+    }
+
+    .seg {
+      display: flex; gap: 8px; padding: 16px 16px 8px;
+    }
+    .seg-btn {
+      flex: 1; height: 48px;
+      border: 1px solid var(--outline);
+      background: transparent; color: var(--on-surface);
+      border-radius: var(--radius-full);
+      font: 500 14px/20px var(--font); letter-spacing: 0.1px;
+      cursor: pointer;
+    }
+    .seg-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .job-list { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .job-list[hidden], .empty[hidden], .screen[hidden], .link-chip[hidden] { display: none !important; }
+    .job {
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+      padding: 8px 8px 12px 8px;
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      grid-template-rows: auto auto auto;
+      column-gap: 8px;
+      row-gap: 4px;
+      align-items: center;
+    }
+    .job .j-thumb {
+      grid-row: 1 / 3; width: 56px; height: 56px;
+      border-radius: var(--radius-sm);
+    }
+    .job .j-title { font: 500 16px/24px var(--font); letter-spacing: 0.15px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .job .j-actions { display: flex; grid-column: 3; grid-row: 1; }
+    .state {
+      display: flex; align-items: flex-start; gap: 4px;
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+      color: var(--on-surface-variant);
+      grid-column: 2 / -1;
+    }
+    .state svg { flex: 0 0 16px; fill: currentColor; }
+    .state.is-downloading { color: var(--on-surface); }
+    .state.is-complete { color: var(--success); }
+    .state.is-failed { color: var(--error); }
+    .state.is-held { color: var(--on-surface-variant); }
+    .job .bar-wrap { grid-column: 2 / -1; }
+    .bar {
+      height: 4px; border-radius: var(--radius-full);
+      background: var(--surface-container-high); overflow: hidden; margin-top: 4px;
+    }
+    .bar > span {
+      display: block; height: 100%; width: 0%;
+      background: var(--primary); border-radius: inherit;
+    }
+    .job .j-reason {
+      grid-column: 2 / -1;
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+      color: var(--on-surface-variant);
+    }
+    .override-btn {
+      grid-column: 2 / -1;
+      justify-self: start;
+      min-height: 48px; padding: 0 16px;
+      margin-top: 4px;
+      border: 1px solid var(--outline);
+      background: transparent; color: var(--on-surface);
+      border-radius: var(--radius-full);
+      font: 500 14px/20px var(--font); letter-spacing: 0.1px;
+      cursor: pointer;
+    }
+
+    .settings { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
+    .group {
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .group-label {
+      padding: 8px 16px 0;
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      color: var(--on-surface-variant); text-transform: uppercase;
+    }
+    .s-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      min-height: 72px;
+      padding: 12px 8px 12px 16px;
+      gap: 8px;
+      width: 100%;
+      border: 0; background: transparent;
+      text-align: left; color: inherit;
+      font: inherit; cursor: default;
+    }
+    .s-row.clickable { cursor: pointer; }
+    .s-head { font: 500 16px/24px var(--font); letter-spacing: 0.15px; }
+    .s-sub {
+      font: 400 16px/24px var(--font); letter-spacing: 0.5px;
+      color: var(--on-surface-variant);
+    }
+    .s-sub.mono { font-size: 14px; line-height: 20px; letter-spacing: 0.25px; overflow-wrap: anywhere; }
+    .s-row > div { min-width: 0; }
+    .switch {
+      width: 52px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: 0; cursor: pointer; padding: 0;
+    }
+    .switch-track {
+      width: 52px; height: 32px; border-radius: var(--radius-full);
+      background: var(--surface-container-high);
+      border: 2px solid var(--outline);
+      position: relative; display: block;
+    }
+    .switch-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--outline);
+    }
+    .switch[aria-checked="true"] .switch-track {
+      background: var(--primary); border-color: var(--primary);
+    }
+    .switch[aria-checked="true"] .switch-track::after {
+      left: 22px; background: var(--on-primary);
+    }
+    .update-btn, .tonal-btn {
+      min-height: 48px; padding: 0 16px;
+      border: 0; border-radius: var(--radius-full);
+      background: var(--primary-container); color: var(--on-primary-container);
+      font: 500 14px/20px var(--font); letter-spacing: 0.1px;
+      cursor: pointer;
+    }
+    .adv-body { display: none; padding: 0 16px 16px; }
+    .adv-body.open { display: block; }
+    .adv-body p {
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+      color: var(--on-surface-variant);
+    }
+
+    .nav {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      height: 114px;
+      padding: 0 8px 34px;
+      background: var(--surface-container);
+      display: flex; align-items: stretch;
+      border-top: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
+    }
+    .nav-btn {
+      flex: 1; border: 0; background: transparent;
+      color: var(--on-surface-variant);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      cursor: pointer; position: relative; min-height: 80px;
+    }
+    .nav-btn svg { fill: currentColor; }
+    .nav-btn.active { color: var(--primary); }
+    .badge {
+      position: absolute; top: 8px; left: calc(50% + 8px);
+      min-width: 16px; height: 16px; padding: 0 4px;
+      background: var(--primary); color: var(--on-primary);
+      border-radius: var(--radius-full);
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      display: none; align-items: center; justify-content: center;
+    }
+    .badge.show { display: flex; }
+    .home-indicator {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      width: 108px; height: 4px; border-radius: 2px;
+      background: var(--on-surface); opacity: 0.35; pointer-events: none;
+    }
+
+    .scrim {
+      display: none; position: absolute; inset: 0 0 0 0;
+      background: var(--scrim); z-index: 5;
+    }
+    .scrim.show { display: block; }
+    .sheet {
+      display: none; position: absolute; left: 0; right: 0; bottom: 0;
+      max-height: 740px;
+      background: var(--surface-container);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      z-index: 6;
+      padding: 0 0 16px;
+      flex-direction: column;
+    }
+    .sheet.show { display: flex; }
+    .handle {
+      width: 32px; height: 4px; border-radius: 2px;
+      background: var(--outline); margin: 16px auto 8px; opacity: 0.7;
+    }
+    .sheet-head {
+      display: flex; gap: 12px; align-items: center;
+      padding: 8px 16px 16px;
+    }
+    .sheet-head .sh-thumb {
+      width: 56px; height: 56px; border-radius: var(--radius-sm); flex: 0 0 56px;
+    }
+    .sheet-head .sh-meta { flex: 1; min-width: 0; }
+    .path-row {
+      margin: 0 16px 16px;
+      padding: 12px 16px;
+      background: var(--surface-container-high);
+      border-radius: var(--radius-md);
+      cursor: pointer; border: 0; width: calc(100% - 32px);
+      text-align: left; color: inherit; font: inherit;
+      display: block;
+    }
+    .path-row .s-head { font: 500 14px/20px var(--font); letter-spacing: 0.1px; }
+    .formats { padding: 0 16px; overflow: auto; flex: 1; min-height: 0; }
+    .fmt-label {
+      font: 500 12px/16px var(--font); letter-spacing: 0.5px;
+      color: var(--on-surface-variant); text-transform: uppercase;
+      padding: 8px 0 4px;
+    }
+    .fmt {
+      display: flex; align-items: center; gap: 12px;
+      min-height: 48px; width: 100%;
+      padding: 8px 12px; margin-bottom: 4px;
+      border: 0; background: transparent;
+      border-radius: var(--radius-md);
+      color: inherit; font: inherit; text-align: left; cursor: pointer;
+    }
+    .fmt[aria-checked="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .radio {
+      width: 20px; height: 20px; flex: 0 0 20px; border-radius: 50%;
+      border: 2px solid var(--outline);
+      position: relative;
+    }
+    .fmt[aria-checked="true"] .radio { border-color: var(--primary); }
+    .fmt[aria-checked="true"] .radio::after {
+      content: ""; position: absolute; inset: 3px; border-radius: 50%;
+      background: var(--primary);
+    }
+    .fmt-name { flex: 1; font: 500 14px/20px var(--font); letter-spacing: 0.1px; }
+    .fmt-size { font: 400 14px/20px var(--font); letter-spacing: 0.25px; color: var(--on-surface-variant); }
+    .fmt[aria-checked="true"] .fmt-size { color: var(--on-primary-container); }
+    .video-group {
+      margin-top: 8px; margin-bottom: 8px;
+      padding: 8px;
+      border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .video-group .fmt-label { padding-left: 8px; }
+    .playlist-row {
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 48px; margin: 8px 16px 0; padding: 0 0 0 4px; gap: 8px;
+    }
+    .playlist-row .pl-label { font: 500 14px/20px var(--font); letter-spacing: 0.1px; }
+    .playlist-row .pl-sub { font: 400 14px/20px var(--font); letter-spacing: 0.25px; color: var(--on-surface-variant); }
+    .sheet-footer { padding: 24px 16px 0; }
+    .filled-btn {
+      width: 100%; height: 48px; border: 0; border-radius: var(--radius-full);
+      background: var(--primary); color: var(--on-primary);
+      font: 500 14px/20px var(--font); letter-spacing: 0.1px;
+      cursor: pointer;
+    }
+    .filled-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .toast {
+      display: none; position: absolute; left: 16px; right: 16px; bottom: 130px;
+      background: #1C1B1B; color: #F0DEDA;
+      border-radius: var(--radius-sm);
+      min-height: 48px; padding: 4px 8px 4px 16px;
+      align-items: center; gap: 8px; z-index: 8;
+      font: 400 14px/20px var(--font); letter-spacing: 0.25px;
+    }
+    .toast.show { display: flex; }
+    .toast .text-btn { color: #FFDAD4; }
+    .sr, [aria-live] .offscreen {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <p class="desktop-note">JociTube mockup — open this file in a browser. Phone frame is 390×844.</p>
+  <div class="phone" id="phone">
+    <div class="status">
+      <div class="status-time" id="clock">22:11</div>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 5c-4.5 0-8.3 2.1-10.7 5.4l1.5 1.5C5 9.2 8.3 7.4 12 7.4s7 1.8 9.2 4.5l1.5-1.5C20.3 7.1 16.5 5 12 5zm0 5.3c-2.3 0-4.4.9-6 2.4l1.5 1.5c1.2-1.1 2.8-1.8 4.5-1.8s3.3.7 4.5 1.8l1.5-1.5c-1.6-1.5-3.7-2.4-6-2.4zm0 5.3c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 17h3V7H2v10zm5 4h3V3H7v18zm5-8h3V7h-3v6zm5 4h3V7h-3v10z"/></svg>
+        <svg width="22" height="16" viewBox="0 0 24 16"><path d="M1 4h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H1a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm19 3h2v6h-2V7zM2 6v8h16V6H2z"/></svg>
+      </div>
+    </div>
+
+    <div id="screen-home" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="search-wrap">
+        <form class="search" id="search-home" action="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0C7 14 5 12 5 9.5S7 5 9.5 5 14 7 14 9.5 12 14 9.5 14z"/></svg>
+          <input type="search" name="q" placeholder="Search or paste a link" aria-label="Search or paste a link" autocomplete="off">
+          <button type="button" class="search-clear" aria-label="Clear search" hidden>×</button>
+        </form>
+      </div>
+      <div class="screen-body">
+        <div class="link-chip" id="link-chip" role="status">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.9 12a5 5 0 0 1 5-5h4v2h-4a3 3 0 0 0 0 6h4v2h-4a5 5 0 0 1-5-5zm6-1h4.2v2H9.9v-2zm5.2-4h4a5 5 0 0 1 0 10h-4v-2h4a3 3 0 0 0 0-6h-4V7z"/></svg>
+          <div class="chip-text">
+            <div class="chip-title">Link detected</div>
+            <div class="chip-sub">example.com/playlist/demo-24</div>
+          </div>
+          <button type="button" class="text-btn" id="chip-open">Open</button>
+          <button type="button" class="icon-btn" id="chip-dismiss" aria-label="Dismiss link detected">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+          </button>
+        </div>
+        <div class="sites" role="list" aria-label="Site shortcuts">
+          <button class="site" data-site="YouTube" role="listitem"><span class="site-mark">Y</span><span class="site-name">YouTube</span></button>
+          <button class="site" data-site="SoundCloud" role="listitem"><span class="site-mark">S</span><span class="site-name">SoundCloud</span></button>
+          <button class="site" data-site="Vimeo" role="listitem"><span class="site-mark">V</span><span class="site-name">Vimeo</span></button>
+          <button class="site" data-site="Facebook" role="listitem"><span class="site-mark">F</span><span class="site-name">Facebook</span></button>
+          <button class="site" data-site="Instagram" role="listitem"><span class="site-mark">I</span><span class="site-name">Instagram</span></button>
+          <button class="site" data-site="TikTok" role="listitem"><span class="site-mark">T</span><span class="site-name">TikTok</span></button>
+          <button class="site" data-site="Twitch" role="listitem"><span class="site-mark">W</span><span class="site-name">Twitch</span></button>
+          <button class="site" data-site="Reddit" role="listitem"><span class="site-mark">R</span><span class="site-name">Reddit</span></button>
+        </div>
+        <div class="section-label">Trending (example data)</div>
+        <div class="feed" id="home-feed"></div>
+      </div>
+    </div>
+
+    <div id="screen-results" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="search-wrap">
+        <form class="search" id="search-results" action="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0C7 14 5 12 5 9.5S7 5 9.5 5 14 7 14 9.5 12 14 9.5 14z"/></svg>
+          <input type="search" name="q" id="results-input" placeholder="Search or paste a link" aria-label="Search or paste a link" autocomplete="off">
+          <button type="button" class="search-clear visible" id="results-clear" aria-label="Clear search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+          </button>
+        </form>
+      </div>
+      <div class="screen-body">
+        <div class="section-label" id="results-label">Results (example data)</div>
+        <div class="result-list" id="result-list"></div>
+      </div>
+    </div>
+
+    <div id="screen-downloads" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <div class="seg" role="tablist" aria-label="Download lists">
+          <button class="seg-btn" role="tab" id="tab-active" aria-selected="true">Active</button>
+          <button class="seg-btn" role="tab" id="tab-done" aria-selected="false">Done</button>
+        </div>
+        <div id="jobs-active" class="job-list" role="tabpanel"></div>
+        <div id="jobs-done" class="job-list" role="tabpanel" hidden></div>
+        <div id="jobs-empty" class="empty" hidden>Nothing yet — paste a link on Home</div>
+      </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <div class="settings">
+          <div class="group">
+            <div class="group-label">Storage</div>
+            <button type="button" class="s-row clickable" id="path-row" aria-label="Save to /sdcard/Music/YouTube Audio. Opens folder picker in the real app.">
+              <div>
+                <div class="s-head">Save to</div>
+                <div class="s-sub mono">/sdcard/Music/YouTube Audio</div>
+              </div>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H2v16h20V6H12l-2-2z"/></svg>
+            </button>
+            <p class="s-sub" style="padding:0 16px 12px;font-size:14px;line-height:20px;letter-spacing:0.25px">Storage permission is asked the first time a file is saved.</p>
+          </div>
+          <div class="group">
+            <div class="group-label">Network</div>
+            <div class="s-row">
+              <div>
+                <div class="s-head">Wi-Fi only</div>
+                <div class="s-sub" style="font-size:14px;line-height:20px;letter-spacing:0.25px">Downloads wait when this device is on cellular.</div>
+              </div>
+              <button class="switch" id="wifi-switch" type="button" role="switch" aria-checked="true" aria-label="Wi-Fi only">
+                <span class="switch-track"></span>
+              </button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-label">Format</div>
+            <div class="s-row">
+              <div>
+                <div class="s-head">Default format</div>
+                <div class="s-sub">MP3 (audio first)</div>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-label">Engine</div>
+            <div class="s-row">
+              <div>
+                <div class="s-head">yt-dlp</div>
+                <div class="s-sub" id="ytdlp-ver">2025.11.12 (example)</div>
+                <div class="s-sub" id="ytdlp-checked" style="font-size:14px;line-height:20px;letter-spacing:0.25px">Last checked: 2 hours ago (example)</div>
+              </div>
+              <button type="button" class="update-btn" id="ytdlp-update">Update now</button>
+            </div>
+          </div>
+          <div class="group">
+            <button type="button" class="s-row clickable" id="adv-toggle" aria-expanded="false">
+              <div>
+                <div class="s-head">Advanced</div>
+                <div class="s-sub" style="font-size:14px;line-height:20px">Collapsed — example options</div>
+              </div>
+              <svg id="adv-chevron" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+            </button>
+            <div class="adv-body" id="adv-body">
+              <p>Example only: embed metadata, write thumbnails, and custom yt-dlp flags would live here in a real Seal-based fork. They are not wired in this mockup.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-nav="home" aria-label="Home" aria-current="page">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" data-nav="downloads" aria-label="Downloads">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM11 4v8.2L8.4 9.6 7 11l5 5 5-5-1.4-1.4L13 12.2V4h-2z"/></svg>
+        Downloads
+        <span class="badge" id="nav-badge" aria-hidden="true">0</span>
+      </button>
+      <button class="nav-btn" data-nav="settings" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.1 12.9a7.4 7.4 0 0 0 0-1.8l2-1.6-2-3.4-2.5.5a7 7 0 0 0-1.5-.9L14.6 3h-5.2L8.9 5.7a7 7 0 0 0-1.5.9l-2.5-.5-2 3.4 2 1.6a7.4 7.4 0 0 0 0 1.8l-2 1.6 2 3.4 2.5-.5a7 7 0 0 0 1.5.9L9.4 21h5.2l.5-2.7a7 7 0 0 0 1.5-.9l2.5.5 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+        Settings
+      </button>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </nav>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <div class="handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div class="sh-thumb thumb t4" id="sheet-thumb"></div>
+        <div class="sh-meta">
+          <div class="title-2" id="sheet-title">Example: Best of 90s Hits</div>
+          <div class="meta-1" id="sheet-sub">Example Channel · Playlist</div>
+        </div>
+        <button type="button" class="icon-btn" id="sheet-close" aria-label="Close download sheet">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+        </button>
+      </div>
+      <button type="button" class="path-row" id="sheet-path" aria-label="Save path /sdcard/Music/YouTube Audio. Opens Settings.">
+        <div class="s-head">Save to</div>
+        <div class="s-sub mono">/sdcard/Music/YouTube Audio</div>
+      </button>
+      <div class="formats" role="radiogroup" aria-label="Download format">
+        <div class="fmt-label">Audio</div>
+        <button type="button" class="fmt" role="radio" aria-checked="true" data-id="mp3-128" data-label="MP3 128">
+          <span class="radio" aria-hidden="true"></span>
+          <span class="fmt-name">MP3 128 kbps</span>
+          <span class="fmt-size">~4.8 MB (example)</span>
+        </button>
+        <button type="button" class="fmt" role="radio" aria-checked="false" data-id="mp3-320" data-label="MP3 320">
+          <span class="radio" aria-hidden="true"></span>
+          <span class="fmt-name">MP3 320 kbps</span>
+          <span class="fmt-size">~12.1 MB (example)</span>
+        </button>
+        <div class="video-group">
+          <div class="fmt-label">Video (MP4) — secondary</div>
+          <button type="button" class="fmt" role="radio" aria-checked="false" data-id="mp4-360" data-label="360p">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="fmt-name">MP4 360p</span>
+            <span class="fmt-size">~18 MB (example)</span>
+          </button>
+          <button type="button" class="fmt" role="radio" aria-checked="false" data-id="mp4-480" data-label="480p">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="fmt-name">MP4 480p</span>
+            <span class="fmt-size">~31 MB (example)</span>
+          </button>
+          <button type="button" class="fmt" role="radio" aria-checked="false" data-id="mp4-720" data-label="720p">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="fmt-name">MP4 720p</span>
+            <span class="fmt-size">~58 MB (example)</span>
+          </button>
+          <button type="button" class="fmt" role="radio" aria-checked="false" data-id="mp4-1080" data-label="1080p">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="fmt-name">MP4 1080p</span>
+            <span class="fmt-size">~112 MB (example)</span>
+          </button>
+        </div>
+      </div>
+      <div class="playlist-row" id="playlist-row" hidden>
+        <div>
+          <div class="pl-label">Playlist · 24 items</div>
+          <div class="pl-sub">Off until you turn this on — downloads one item by default</div>
+        </div>
+        <button class="switch" id="playlist-switch" type="button" role="switch" aria-checked="false" aria-label="Download all 24 playlist items">
+          <span class="switch-track"></span>
+        </button>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="filled-btn" id="confirm-dl">Download MP3 128</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status">
+      <span id="toast-text">Added to Downloads</span>
+      <button type="button" class="text-btn" id="toast-action">View</button>
+    </div>
+    <div class="live" id="live" aria-live="polite"></div>
+  </div>
+
+  <script>
+  (function () {
+    const ITEMS = [
+      { id: "jazz", title: "Example: Late Night Jazz Mix", channel: "Example Audio Lab", duration: "3:12:04", site: "YouTube", thumb: "t2", playlist: false },
+      { id: "hits", title: "Example: Best of 90s Hits", channel: "Example Channel", duration: "24 items", site: "YouTube", thumb: "t4", playlist: true, count: 24 },
+      { id: "shakshuka", title: "Example: How to make shakshuka", channel: "Example Kitchen", duration: "12:04", site: "YouTube", thumb: "t3", playlist: false },
+      { id: "rain", title: "Example: Rain sounds for sleep", channel: "Example Ambience", duration: "8:00:00", site: "SoundCloud", thumb: "t5", playlist: false },
+      { id: "street", title: "Example: Street food in Toronto", channel: "Example Travel", duration: "18:41", site: "YouTube", thumb: "t3", playlist: false },
+      { id: "reel", title: "Example: City walk at dusk", channel: "Example Clips", duration: "0:47", site: "Instagram", thumb: "t2", playlist: false }
+    ];
+
+    const ICONS = {
+      download: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM11 4v8.2L8.4 9.6 7 11l5 5 5-5-1.4-1.4L13 12.2V4h-2z"/></svg>',
+      pause: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>',
+      play: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+      cancel: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>',
+      share: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 16.1a2.9 2.9 0 0 0-2 .8l-7.1-4.1A3 3 0 0 0 9 12a3 3 0 0 0-.1-.8l7.1-4.1A3 3 0 1 0 15 5a3 3 0 0 0 .1.8L8 9.9A3 3 0 1 0 8 14.1l7.1 4.1A2.9 2.9 0 1 0 18 16.1z"/></svg>',
+      folder: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M10 4H2v16h20V6H12l-2-2z"/></svg>',
+      retry: '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 6V2L7 7l5 5V8c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z"/></svg>',
+      dlSmall: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM11 4v8.2L8.4 9.6 7 11l5 5 5-5-1.4-1.4L13 12.2V4h-2z"/></svg>',
+      check: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+      error: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2V9h2v5z"/></svg>',
+      queue: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2a6 6 0 1 1-6-6V4zm1 4h-2v5l4.2 2.5 1-1.7-3.2-1.8V8z"/></svg>',
+      wifi: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 5c-4.5 0-8.3 2.1-10.7 5.4l1.5 1.5C5 9.2 8.3 7.4 12 7.4s7 1.8 9.2 4.5l1.5-1.5C20.3 7.1 16.5 5 12 5zm0 10.6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-5.3c-2.3 0-4.4.9-6 2.4l1.5 1.5c1.2-1.1 2.8-1.8 4.5-1.8s3.3.7 4.5 1.8l1.5-1.5c-1.6-1.5-3.7-2.4-6-2.4z"/></svg>'
+    };
+
+    const capture = new URLSearchParams(location.search).has("capture");
+    if (capture) document.documentElement.classList.add("capture");
+
+    const clock = document.getElementById("clock");
+    function tickClock() {
+      if (capture) { clock.textContent = "22:11"; return; }
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Toronto" });
+    }
+    tickClock();
+    if (!capture) setInterval(tickClock, 10000);
+
+    let sheetItem = ITEMS[1];
+    let selectedFormat = "mp3-128";
+    let wifiOnly = true;
+    let toastTimer = 0;
+    let lastTab = "home";
+    let downloadsTab = "active";
+
+    const jobs = [
+      { id: "j-jazz", title: "Example: Late Night Jazz Mix", thumb: "t2", state: "downloading", percent: 62, received: 8.1, total: 13.0, speed: "2.1 MB/s", format: "MP3 320" },
+      { id: "j-street", title: "Example: Street food in Toronto", thumb: "t3", state: "held", percent: 0, received: 0, total: 58, reason: "Held · Wi-Fi only is on and this device is on cellular", format: "MP4 720p" },
+      { id: "j-rain", title: "Example: Rain sounds for sleep", thumb: "t5", state: "complete", percent: 100, received: 12.1, total: 12.1, format: "MP3 320" }
+    ];
+
+    const homeFeed = document.getElementById("home-feed");
+    const resultList = document.getElementById("result-list");
+
+    function cardHtml(item, kind) {
+      if (kind === "feed") {
+        return '<article class="card">' +
+          '<div class="thumb ' + item.thumb + '"><span class="duration">' + item.duration + '</span></div>' +
+          '<div class="card-body"><div class="card-meta">' +
+          '<div class="title-2">' + item.title + '</div>' +
+          '<div class="meta-1">' + item.channel + " · " + item.site + '</div></div>' +
+          '<button type="button" class="dl-fab" data-open="' + item.id + '" aria-label="Download ' + item.title + '">' + ICONS.download + '</button>' +
+          '</div></article>';
+      }
+      return '<div class="result">' +
+        '<div class="r-thumb thumb ' + item.thumb + '"><span class="duration">' + item.duration + '</span></div>' +
+        '<div class="r-meta"><div class="title-2">' + item.title + '</div>' +
+        '<div class="meta-1">' + item.channel + " · " + item.site + '</div></div>' +
+        '<button type="button" class="dl-fab" data-open="' + item.id + '" aria-label="Download ' + item.title + '">' + ICONS.download + '</button>' +
+        '</div>';
+    }
+
+    homeFeed.innerHTML = ITEMS.slice(0, 4).map(function (i) { return cardHtml(i, "feed"); }).join("");
+
+    function renderResults(query, site) {
+      var list = ITEMS;
+      var q = (query || "").trim().toLowerCase();
+      if (site) list = ITEMS.filter(function (i) { return i.site === site; });
+      else if (q && !/^https?:/i.test(q) && q.indexOf("example.com") === -1) {
+        list = ITEMS.filter(function (i) { return (i.title + i.channel + i.site).toLowerCase().indexOf(q) !== -1; });
+        if (!list.length) list = ITEMS;
+      }
+      document.getElementById("results-label").textContent =
+        (site ? site + " results" : (q ? "Results for “" + query + "”" : "Results")) + " (example data)";
+      document.getElementById("results-input").value = site || query || "example jazz mix";
+      resultList.innerHTML = list.map(function (i) { return cardHtml(i, "result"); }).join("");
+    }
+    renderResults("example jazz mix");
+
+    function itemById(id) { return ITEMS.filter(function (i) { return i.id === id; })[0] || ITEMS[1]; }
+
+    function formatLabel() {
+      var btn = document.querySelector('.fmt[aria-checked="true"]');
+      return btn ? btn.getAttribute("data-label") : "MP3 128";
+    }
+    function updateConfirm() {
+      var label = formatLabel();
+      var pl = document.getElementById("playlist-switch");
+      var all = pl && pl.getAttribute("aria-checked") === "true";
+      document.getElementById("confirm-dl").textContent = all ? "Download all 24 · " + label : "Download " + label;
+    }
+
+    function openSheet(item, updateHash) {
+      sheetItem = item || ITEMS[1];
+      selectedFormat = "mp3-128";
+      document.querySelectorAll(".fmt").forEach(function (el) {
+        el.setAttribute("aria-checked", el.getAttribute("data-id") === "mp3-128" ? "true" : "false");
+      });
+      document.getElementById("sheet-title").textContent = sheetItem.title;
+      document.getElementById("sheet-sub").textContent = sheetItem.channel + (sheetItem.playlist ? " · Playlist" : " · " + sheetItem.site);
+      var thumb = document.getElementById("sheet-thumb");
+      thumb.className = "sh-thumb thumb " + sheetItem.thumb;
+      var prow = document.getElementById("playlist-row");
+      var psw = document.getElementById("playlist-switch");
+      if (sheetItem.playlist) {
+        prow.hidden = false;
+        psw.setAttribute("aria-checked", "false");
+        prow.querySelector(".pl-label").textContent = "Playlist · " + (sheetItem.count || 24) + " items";
+      } else {
+        prow.hidden = true;
+        psw.setAttribute("aria-checked", "false");
+      }
+      updateConfirm();
+      document.getElementById("sheet").classList.add("show");
+      document.getElementById("sheet").hidden = false;
+      document.getElementById("scrim").classList.add("show");
+      document.getElementById("scrim").hidden = false;
+      if (updateHash !== false) {
+        if (location.hash !== "#sheet") history.pushState(null, "", "#sheet");
+      }
+    }
+
+    function closeSheet(updateHash) {
+      document.getElementById("sheet").classList.remove("show");
+      document.getElementById("sheet").hidden = true;
+      document.getElementById("scrim").classList.remove("show");
+      document.getElementById("scrim").hidden = true;
+      if (updateHash !== false && location.hash === "#sheet") {
+        var back = lastTab === "results" ? "#results" : (lastTab === "clipboard" ? "#clipboard" : "#home");
+        history.pushState(null, "", back);
+        applyRoute(true);
+      }
+    }
+
+    function announce(msg) { document.getElementById("live").textContent = msg; }
+
+    function showToast(text, actionLabel, action) {
+      var toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      var btn = document.getElementById("toast-action");
+      btn.textContent = actionLabel || "View";
+      btn.onclick = action || function () { go("downloads"); };
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      if (!capture) toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 4200);
+    }
+
+    function activeCount() {
+      return jobs.filter(function (j) { return j.state === "downloading" || j.state === "held" || j.state === "queued" || j.state === "failed"; }).length;
+    }
+    function updateBadge() {
+      var n = activeCount();
+      var b = document.getElementById("nav-badge");
+      b.textContent = String(n);
+      b.classList.toggle("show", n > 0);
+    }
+
+    function stateView(job) {
+      if (job.state === "downloading") {
+        var size = job.received.toFixed(1) + " MB / " + job.total.toFixed(1) + " MB";
+        var speed = job.speed ? " · " + job.speed : "";
+        return { cls: "is-downloading", icon: ICONS.dlSmall, label: "Downloading " + job.percent + "% · " + size + speed };
+      }
+      if (job.state === "held") {
+        return { cls: "is-held", icon: ICONS.wifi, label: "Waiting for Wi-Fi" };
+      }
+      if (job.state === "queued") {
+        return { cls: "is-held", icon: ICONS.queue, label: "Queued" };
+      }
+      if (job.state === "failed") {
+        return { cls: "is-failed", icon: ICONS.error, label: "Failed" };
+      }
+      return { cls: "is-complete", icon: ICONS.check, label: "Complete · " + job.format };
+    }
+
+    function renderJobs() {
+      var active = jobs.filter(function (j) { return j.state !== "complete"; });
+      var done = jobs.filter(function (j) { return j.state === "complete"; });
+      var empty = document.getElementById("jobs-empty");
+      var aEl = document.getElementById("jobs-active");
+      var dEl = document.getElementById("jobs-done");
+      var showActive = downloadsTab === "active";
+      var list = showActive ? active : done;
+      empty.hidden = list.length > 0;
+      aEl.hidden = !showActive || !active.length;
+      dEl.hidden = showActive || !done.length;
+      function row(job) {
+        var st = stateView(job);
+        var actions = "";
+        if (job.state === "downloading" || job.state === "queued") {
+          actions = '<div class="j-actions">' +
+            '<button type="button" class="icon-btn" data-act="pause" data-id="' + job.id + '" aria-label="Pause ' + job.title + '">' + ICONS.pause + '</button>' +
+            '<button type="button" class="icon-btn" data-act="cancel" data-id="' + job.id + '" aria-label="Cancel ' + job.title + '">' + ICONS.cancel + '</button></div>';
+        } else if (job.state === "held") {
+          actions = '<div class="j-actions">' +
+            '<button type="button" class="icon-btn" data-act="cancel" data-id="' + job.id + '" aria-label="Cancel ' + job.title + '">' + ICONS.cancel + '</button></div>';
+        } else if (job.state === "failed") {
+          actions = '<div class="j-actions">' +
+            '<button type="button" class="icon-btn" data-act="retry" data-id="' + job.id + '" aria-label="Retry ' + job.title + '">' + ICONS.retry + '</button>' +
+            '<button type="button" class="icon-btn" data-act="cancel" data-id="' + job.id + '" aria-label="Remove ' + job.title + '">' + ICONS.cancel + '</button></div>';
+        } else {
+          actions = '<div class="j-actions">' +
+            '<button type="button" class="icon-btn" data-act="play" data-id="' + job.id + '" aria-label="Play ' + job.title + '">' + ICONS.play + '</button>' +
+            '<button type="button" class="icon-btn" data-act="share" data-id="' + job.id + '" aria-label="Share ' + job.title + '">' + ICONS.share + '</button>' +
+            '<button type="button" class="icon-btn" data-act="folder" data-id="' + job.id + '" aria-label="Open folder for ' + job.title + '">' + ICONS.folder + '</button></div>';
+        }
+        var extra = "";
+        if (job.state === "downloading" || job.state === "queued") {
+          extra = '<div class="bar-wrap"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + job.percent + '" aria-label="Download progress"><span style="width:' + job.percent + '%"></span></div></div>';
+        }
+        if (job.state === "held") {
+          extra = '<div class="j-reason">' + job.reason + '</div>' +
+            '<button type="button" class="override-btn" data-act="anyway" data-id="' + job.id + '">Download anyway</button>';
+        }
+        return '<div class="job" data-id="' + job.id + '">' +
+          '<div class="j-thumb thumb ' + job.thumb + '"></div>' +
+          '<div class="j-title">' + job.title + '</div>' + actions +
+          '<div class="state ' + st.cls + '">' + st.icon + '<span>' + st.label + '</span></div>' + extra + '</div>';
+      }
+      aEl.innerHTML = active.map(row).join("");
+      dEl.innerHTML = done.map(row).join("");
+      updateBadge();
+    }
+
+    function go(name, opts) {
+      var hash = "#" + name;
+      if (location.hash !== hash) history.pushState(null, "", hash);
+      applyRoute(true);
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      var map = { home: "screen-home", clipboard: "screen-home", results: "screen-results", downloads: "screen-downloads", settings: "screen-settings", sheet: lastTab === "results" ? "screen-results" : "screen-home" };
+      var id = map[name] || "screen-home";
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        var tab = b.getAttribute("data-nav");
+        var on = (name === "downloads" && tab === "downloads") || (name === "settings" && tab === "settings") || ((name === "home" || name === "clipboard" || name === "results" || name === "sheet") && tab === "home");
+        if (name === "results" && tab === "home") on = true;
+        if (name === "sheet" && lastTab === "results" && tab === "home") on = true;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+    }
+
+    function applyRoute(fromInternal) {
+      var raw = (location.hash || "#home").replace(/^#/, "") || "home";
+      var name = raw.split("?")[0];
+      var chip = document.getElementById("link-chip");
+      if (name !== "sheet") closeSheet(false);
+      if (name === "clipboard") {
+        lastTab = "clipboard";
+        showScreen("clipboard");
+        chip.classList.add("show");
+      } else if (name === "home") {
+        lastTab = "home";
+        showScreen("home");
+        if (!fromInternal) chip.classList.remove("show");
+      } else if (name === "results") {
+        lastTab = "results";
+        showScreen("results");
+        chip.classList.remove("show");
+      } else if (name === "downloads") {
+        lastTab = "downloads";
+        showScreen("downloads");
+        document.getElementById("toast").classList.remove("show");
+      } else if (name === "settings") {
+        lastTab = "settings";
+        showScreen("settings");
+      } else if (name === "sheet") {
+        showScreen("sheet");
+        openSheet(sheetItem, false);
+        if (sheetItem.playlist) document.getElementById("playlist-row").hidden = false;
+      } else {
+        lastTab = "home";
+        showScreen("home");
+      }
+    }
+
+    document.getElementById("phone").addEventListener("click", function (e) {
+      var open = e.target.closest("[data-open]");
+      if (open) {
+        openSheet(itemById(open.getAttribute("data-open")), true);
+        return;
+      }
+      var site = e.target.closest(".site");
+      if (site) {
+        renderResults("", site.getAttribute("data-site"));
+        go("results");
+        return;
+      }
+      var nav = e.target.closest(".nav-btn");
+      if (nav) {
+        closeSheet(false);
+        go(nav.getAttribute("data-nav"));
+        return;
+      }
+      var act = e.target.closest("[data-act]");
+      if (act) {
+        var job = jobs.filter(function (j) { return j.id === act.getAttribute("data-id"); })[0];
+        if (!job) return;
+        var a = act.getAttribute("data-act");
+        if (a === "cancel") {
+          jobs.splice(jobs.indexOf(job), 1);
+          announce("Download cancelled");
+        } else if (a === "pause") {
+          job.state = "queued";
+          job.speed = "";
+          announce("Download paused");
+        } else if (a === "anyway") {
+          job.state = "downloading";
+          job.percent = job.percent || 4;
+          job.received = job.received || 0.4;
+          job.speed = "1.4 MB/s";
+          announce("Download started over cellular, one-time override");
+        } else if (a === "retry") {
+          job.state = "downloading";
+          job.percent = 8;
+          job.speed = "1.1 MB/s";
+          announce("Download retried");
+        } else if (a === "play") {
+          showToast("Example: would play this file in the real app", "OK", function () { document.getElementById("toast").classList.remove("show"); });
+        } else if (a === "share") {
+          showToast("Example: would open the share sheet", "OK", function () { document.getElementById("toast").classList.remove("show"); });
+        } else if (a === "folder") {
+          showToast("Example: would open /sdcard/Music/YouTube Audio", "OK", function () { document.getElementById("toast").classList.remove("show"); });
+        }
+        renderJobs();
+      }
+    });
+
+    document.querySelectorAll(".fmt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".fmt").forEach(function (el) { el.setAttribute("aria-checked", "false"); });
+        btn.setAttribute("aria-checked", "true");
+        selectedFormat = btn.getAttribute("data-id");
+        updateConfirm();
+      });
+    });
+
+    function bindSwitch(el, onChange) {
+      el.addEventListener("click", function () {
+        var on = el.getAttribute("aria-checked") !== "true";
+        el.setAttribute("aria-checked", on ? "true" : "false");
+        onChange(on);
+      });
+    }
+    bindSwitch(document.getElementById("playlist-switch"), function () { updateConfirm(); });
+    bindSwitch(document.getElementById("wifi-switch"), function (on) { wifiOnly = on; });
+
+    document.getElementById("sheet-close").addEventListener("click", function () { closeSheet(true); });
+    document.getElementById("scrim").addEventListener("click", function () { closeSheet(true); });
+    document.getElementById("sheet-path").addEventListener("click", function () {
+      closeSheet(false);
+      go("settings");
+    });
+
+    document.getElementById("confirm-dl").addEventListener("click", function () {
+      var fmtBtn = document.querySelector('.fmt[aria-checked="true"]');
+      var label = formatLabel();
+      var plOn = document.getElementById("playlist-switch").getAttribute("aria-checked") === "true";
+      jobs.unshift({
+        id: "j-" + Date.now(),
+        title: sheetItem.title + (plOn ? " (24 items)" : ""),
+        thumb: sheetItem.thumb,
+        state: "downloading",
+        percent: 8,
+        received: 0.6,
+        total: 12.1,
+        speed: "1.8 MB/s",
+        format: label
+      });
+      closeSheet(true);
+      showToast("Added to Downloads", "View", function () { go("downloads"); });
+      announce("Download started");
+      renderJobs();
+    });
+
+    document.getElementById("chip-open").addEventListener("click", function () { openSheet(ITEMS[1], true); });
+    document.getElementById("chip-dismiss").addEventListener("click", function () {
+      document.getElementById("link-chip").classList.remove("show");
+      if (location.hash === "#clipboard") history.pushState(null, "", "#home");
+    });
+
+    function handleSearch(value) {
+      var v = (value || "").trim();
+      if (/^https?:/i.test(v) || /example\.com\//i.test(v) || /youtube\.com|youtu\.be|soundcloud|vimeo|tiktok/i.test(v)) {
+        document.getElementById("link-chip").classList.add("show");
+        go("clipboard");
+        return;
+      }
+      renderResults(v || "example jazz mix");
+      go("results");
+    }
+    document.getElementById("search-home").addEventListener("submit", function (e) {
+      e.preventDefault();
+      handleSearch(e.target.q.value);
+    });
+    document.getElementById("search-results").addEventListener("submit", function (e) {
+      e.preventDefault();
+      handleSearch(e.target.q.value);
+    });
+    document.getElementById("results-clear").addEventListener("click", function () {
+      document.getElementById("results-input").value = "";
+      go("home");
+    });
+
+    document.getElementById("tab-active").addEventListener("click", function () {
+      downloadsTab = "active";
+      this.setAttribute("aria-selected", "true");
+      document.getElementById("tab-done").setAttribute("aria-selected", "false");
+      renderJobs();
+    });
+    document.getElementById("tab-done").addEventListener("click", function () {
+      downloadsTab = "done";
+      this.setAttribute("aria-selected", "true");
+      document.getElementById("tab-active").setAttribute("aria-selected", "false");
+      renderJobs();
+    });
+
+    document.getElementById("path-row").addEventListener("click", function () {
+      showToast("Example: folder picker isn’t wired in this mockup", "OK", function () { document.getElementById("toast").classList.remove("show"); });
+    });
+    document.getElementById("ytdlp-update").addEventListener("click", function () {
+      document.getElementById("ytdlp-checked").textContent = "Last checked: just now (example)";
+      document.getElementById("ytdlp-ver").textContent = "2025.11.12 (example) — already current";
+      this.textContent = "Up to date";
+      announce("yt-dlp is already current");
+      showToast("yt-dlp is already current (example)", "OK", function () { document.getElementById("toast").classList.remove("show"); });
+    });
+    document.getElementById("adv-toggle").addEventListener("click", function () {
+      var open = this.getAttribute("aria-expanded") !== "true";
+      this.setAttribute("aria-expanded", open ? "true" : "false");
+      document.getElementById("adv-body").classList.toggle("open", open);
+    });
+
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!capture && !reduce) {
+      setInterval(function () {
+        var job = jobs.filter(function (j) { return j.state === "downloading"; })[0];
+        if (!job) return;
+        job.percent = Math.min(99, job.percent + 1);
+        job.received = Math.min(job.total, +(job.received + 0.15).toFixed(2));
+        if (document.getElementById("screen-downloads").classList.contains("active")) renderJobs();
+        else updateBadge();
+      }, 800);
+    }
+
+    window.addEventListener("hashchange", function () { applyRoute(false); });
+    renderJobs();
+    applyRoute(false);
+
+    if (capture) {
+      clock.textContent = "22:11";
+      var job = jobs.filter(function (j) { return j.state === "downloading"; })[0];
+      if (job) job.percent = 62;
+      renderJobs();
+    }
+  })();
+  </script>
+</body>
+</html>
