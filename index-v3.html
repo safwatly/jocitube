@@ -8,18 +8,30 @@
     :root {
       --primary: #C43F36; --on-primary: #FFFFFF;
       --primary-container: #FFDAD4; --on-primary-container: #3B0A06;
-      --surface: #FFF8F6; --surface-container: #F7F2F0; --surface-container-high: #F0EAE8;
+      --bg: #FFF8F6; --surface: #FFF8F6; --surface-container: #F7F2F0; --surface-container-high: #F0EAE8;
       --on-surface: #1C1B1B; --on-surface-variant: #534341; --outline: #806662;
       --error: #BA1A1A; --success: #1B7F4E; --warn: #8A5A00;
       --scrim: rgba(28,27,27,0.45); --header: #C43F36; --on-header: #FFFFFF;
+      --flame: #C43F36; --on-flame: #FFFFFF; --gold: #8A5A00; --ember: #C43F36; --chrome: #806662;
       --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 28px; --radius-full: 999px;
       --font: Roboto, system-ui, sans-serif;
+    }
+    /* JOC Radio / JOC Ember tokens: from Bety's written description, not a photo of the radio. */
+    html.theme-joc {
+      --primary: #B8321F; --on-primary: #FFFFFF;
+      --primary-container: #2A211E; --on-primary-container: #F5E9DC;
+      --bg: #0E0B0A; --surface: #1C1614; --surface-container: #1C1614; --surface-container-high: #2A211E;
+      --on-surface: #F5E9DC; --on-surface-variant: #B9A79A; --outline: #8E8A86;
+      --error: #FF8A7A; --success: #7BD88F; --warn: #FFB347;
+      --scrim: rgba(14,11,10,0.72); --header: #0E0B0A; --on-header: #F5E9DC;
+      --flame: #FF7A2F; --on-flame: #1A0A06; --gold: #FFB347; --ember: #E0452B; --chrome: #8E8A86;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body { font-family: var(--font); background: #C8C2BE; color: var(--on-surface); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    html.theme-joc body { background: #1A1412; }
     .desktop-note { font: 400 13px/18px var(--font); color: #534341; text-align: center; max-width: 390px; }
-    .phone { width: 390px; height: 844px; background: var(--surface); position: relative; overflow: hidden; box-shadow: 0 16px 48px rgba(28,27,27,0.28); }
+    .phone { width: 390px; height: 844px; background: var(--bg); position: relative; overflow: hidden; box-shadow: 0 16px 48px rgba(28,27,27,0.28); }
     html.capture body { background: #000; display: block; min-height: 0; }
     html.capture .desktop-note { display: none; }
     html.capture .phone { box-shadow: none; margin: 0; }
@@ -27,33 +39,41 @@
     .status-time { font: 500 14px/16px var(--font); }
     .status-icons { display: flex; align-items: center; gap: 6px; }
     .status-icons svg { fill: currentColor; display: block; }
-    .app-bar { background: var(--header); color: var(--on-header); padding: 0 4px 12px 4px; min-height: 48px; display: flex; align-items: center; gap: 0; }
-    .wordmark { font: 600 22px/28px var(--font); padding: 0 12px; }
+    .app-bar { background: var(--header); color: var(--on-header); padding: 0 4px 12px 4px; min-height: 48px; display: flex; align-items: center; gap: 0; position: relative; }
+    .wordmark { font: 600 22px/28px var(--font); padding: 0 12px; position: relative; z-index: 1; }
     .wordmark span { font-weight: 500; opacity: 0.92; }
-    .bar-title { font: 600 16px/24px var(--font); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-title { font: 600 16px/24px var(--font); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1; }
     .screen { display: none; position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding-bottom: 114px; overflow: hidden; }
     .screen.active { display: flex; flex-direction: column; }
     .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
-    .icon-btn { width: 48px; height: 48px; flex: 0 0 48px; border: 0; background: transparent; color: inherit; border-radius: var(--radius-full); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn { width: 48px; height: 48px; flex: 0 0 48px; border: 0; background: transparent; color: inherit; border-radius: var(--radius-full); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
     .icon-btn svg, .text-btn svg, .filled-btn svg { fill: currentColor; display: block; }
-    .icon-btn:focus-visible, .text-btn:focus-visible, .filled-btn:focus-visible, .tonal-btn:focus-visible, .switch:focus-visible, .nav-btn:focus-visible, .row:focus-visible, .scheme-btn:focus-visible {
-      outline: 2px solid var(--primary); outline-offset: 2px;
+    .filled-btn svg.brush-btn, .saved svg.brush-flick { display: none; }
+    .icon-btn:focus-visible, .text-btn:focus-visible, .filled-btn:focus-visible, .tonal-btn:focus-visible, .switch:focus-visible, .nav-btn:focus-visible, .row:focus-visible, .scheme-btn:focus-visible, .choice:focus-visible {
+      outline: 2px solid var(--flame); outline-offset: 2px;
     }
     .text-btn { min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: var(--primary); font: 500 14px/20px var(--font); letter-spacing: 0.1px; border-radius: var(--radius-sm); cursor: pointer; }
-    .filled-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); font: 500 14px/20px var(--font); letter-spacing: 0.1px; cursor: pointer; }
+    html.theme-joc .text-btn { color: var(--flame); }
+    .filled-btn { height: 48px; padding: 0 20px; border: 0; border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); font: 500 14px/20px var(--font); letter-spacing: 0.1px; cursor: pointer; position: relative; overflow: hidden; }
     .filled-btn.full { width: calc(100% - 32px); margin: 0 16px; }
-    .filled-btn.danger { background: var(--error); }
+    .filled-btn.danger { background: var(--error); color: var(--on-primary); }
+    html.theme-joc .filled-btn.danger { color: #1A0A06; background: #FF8A7A; }
     .tonal-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary-container); color: var(--on-primary-container); font: 500 14px/20px var(--font); cursor: pointer; }
     .fab { position: absolute; right: 16px; bottom: 130px; z-index: 3; width: 56px; height: 56px; border: 0; border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(196,63,54,0.35); cursor: pointer; }
+    html.theme-joc .fab { box-shadow: 0 6px 16px rgba(184,50,31,0.4); }
     .section-label { padding: 16px 16px 8px; font: 500 14px/20px var(--font); color: var(--on-surface-variant); }
     .hint { padding: 0 16px 12px; font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
     .list { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; }
     .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 72px; padding: 8px; background: var(--surface-container); border-radius: var(--radius-md); border: 0; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+    html.theme-joc .row, html.theme-joc .group, html.theme-joc .card-info, html.theme-joc .preview, html.theme-joc .dialog {
+      box-shadow: inset 0 1px 0 rgba(142,138,134,0.22), 0 0 0 1px rgba(142,138,134,0.4);
+    }
     .row .meta { min-width: 0; }
     .title { font: 500 16px/24px var(--font); letter-spacing: 0.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sub { font: 400 14px/20px var(--font); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .thumb { width: 56px; height: 56px; border-radius: var(--radius-sm); background: linear-gradient(135deg,#8A9BB5,#3D4E6E); }
     .thumb.t2 { background: linear-gradient(135deg,#8FA38A,#3F6B52); }
+    .thumb.t3 { background: linear-gradient(135deg,#8A9BB5,#3D4E6E); }
     .thumb.t4 { background: linear-gradient(135deg,#C4A56A,#7A5A28); }
     .thumb.t5 { background: linear-gradient(135deg,#A78A9A,#5A3C4C); }
     .thumb.t6 { background: linear-gradient(135deg,#C98980,#8E4A43); }
@@ -85,17 +105,23 @@
     .issue:first-child { border-top: 0; }
     .flag { font: 500 12px/16px var(--font); color: var(--warn); }
     .ok { color: var(--success); }
-    .card-info { margin: 16px 16px 12px; padding: 16px; background: var(--surface-container); border-radius: var(--radius-md); }
+    .card-info { margin: 8px 16px; padding: 12px 16px; background: var(--surface-container); border-radius: var(--radius-md); }
     .bar { height: 4px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; margin: 8px 0; }
     .bar > span { display: block; height: 100%; background: var(--primary); }
-    .actions { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .actions { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .actions.row2 { flex-direction: row; }
+    .actions.row2 .tonal-btn, .actions.row2 .filled-btn { flex: 1; width: auto; }
     .actions .filled-btn, .actions .tonal-btn { width: 100%; }
-    .note { margin: 0 16px 16px; padding: 12px 16px; background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--radius-md); font: 400 14px/20px var(--font); }
+    .note { margin: 0 16px 8px; padding: 10px 16px; background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--radius-md); font: 400 14px/20px var(--font); }
+    .fit-ok { margin: 0 16px 8px; padding: 10px 16px; background: var(--surface-container); border-radius: var(--radius-md); font: 400 14px/20px var(--font); }
+    .fit-ok .flag { color: var(--success); }
+    .fit-no { margin: 0 16px 8px; padding: 10px 16px; background: var(--surface-container); border-radius: var(--radius-md); font: 400 14px/20px var(--font); }
     .home-links { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
     .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 114px; padding: 0 4px 34px; background: var(--surface-container); display: flex; align-items: stretch; border-top: 1px solid color-mix(in srgb, var(--outline) 30%, transparent); z-index: 4; }
-    .nav-btn { flex: 1; border: 0; background: transparent; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 12px/16px var(--font); letter-spacing: 0.5px; cursor: pointer; min-height: 80px; }
-    .nav-btn svg { fill: currentColor; }
+    .nav-btn { flex: 1; border: 0; background: transparent; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 12px/16px var(--font); letter-spacing: 0.5px; cursor: pointer; min-height: 80px; position: relative; }
+    .nav-btn svg { fill: currentColor; position: relative; z-index: 1; }
     .nav-btn.active { color: var(--primary); }
+    html.theme-joc .nav-btn.active { color: var(--flame); }
     .home-indicator { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 108px; height: 4px; border-radius: 2px; background: var(--on-surface); opacity: 0.35; pointer-events: none; }
     .scrim { display: none; position: absolute; inset: 0; background: var(--scrim); z-index: 5; }
     .scrim.show { display: block; }
@@ -103,16 +129,77 @@
     .dialog.show { display: block; }
     .dialog h2 { font: 600 16px/24px var(--font); margin-bottom: 8px; }
     .dialog p { font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
-    .dialog input { width: 100%; height: 48px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--surface); color: var(--on-surface); font: 400 16px/24px var(--font); }
+    .dialog input { width: 100%; height: 48px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--bg); color: var(--on-surface); font: 400 16px/24px var(--font); }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
-    .profile { border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent); border-radius: var(--radius-md); padding: 12px; margin-bottom: 8px; cursor: pointer; background: var(--surface); width: 100%; text-align: left; color: inherit; font: inherit; }
+    .profile { border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent); border-radius: var(--radius-md); padding: 12px; margin-bottom: 8px; cursor: pointer; background: var(--bg); width: 100%; text-align: left; color: inherit; font: inherit; }
     .profile[aria-checked="true"] { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
     .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    .choice { flex: 1; height: 48px; border: 1px solid var(--outline); background: transparent; color: var(--on-surface); border-radius: var(--radius-full); font: 500 14px/20px var(--font); cursor: pointer; }
+    .choice[aria-selected="true"] { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+    .json-box { margin: 0 16px 12px; padding: 12px; background: var(--surface-container-high); border-radius: var(--radius-sm); font: 400 12px/16px ui-monospace, monospace; color: var(--on-surface); overflow: auto; max-height: 180px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sheet { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface-container); border-radius: 28px 28px 0 0; padding: 16px 16px 48px; }
+    .sheet.show { display: block; }
+    .sheet h2 { font: 600 16px/24px var(--font); margin: 8px 8px 16px; }
+    .sheet-row { height: 48px; width: 100%; border: 0; background: transparent; color: var(--on-surface); font: 500 16px/24px var(--font); text-align: left; padding: 0 8px; border-radius: var(--radius-sm); cursor: pointer; }
+    .mini { margin: 16px 16px 8px; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-container); }
+    .mini-face { height: 36px; position: relative; }
+    .mini-body { padding: 12px 16px 16px; background: var(--surface-container); position: relative; z-index: 1; }
+    .dial { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--chrome); position: relative; flex: 0 0 56px; background: var(--bg); }
+    .dial-tick { position: absolute; left: 50%; top: 4px; width: 1px; height: 6px; background: var(--chrome); transform-origin: 50% 24px; }
+    .dial-needle { position: absolute; left: 50%; bottom: 50%; width: 2px; height: 18px; background: var(--gold); transform-origin: 50% 100%; border-radius: 1px; }
+    .dial-hub { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--chrome); }
+    .saved { font: 500 12px/16px var(--font); color: var(--success); display: inline-flex; align-items: center; gap: 4px; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; flex: 0 0 28px; margin: 0 8px; border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent); }
+    /* Theme decorations: strokes and grille never sit under body copy. Text uses a solid scrim. */
+    .brush-wordmark, .brush-tab, .brush-btn, .brush-flick { display: none; }
+    html.theme-joc .status, html.theme-joc .app-bar {
+      background-color: #0E0B0A;
+      box-shadow: inset 0 -1px 0 rgba(142,138,134,0.4);
+    }
+    html.theme-joc .status::before, html.theme-joc .app-bar::before, html.theme-joc .mini-face::before {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(142,138,134,0.09) 1px, transparent 1.25px);
+      background-size: 6px 6px;
+      background-color: #0E0B0A;
+    }
+    html.theme-joc .status-time, html.theme-joc .status-icons, html.theme-joc .wordmark, html.theme-joc .bar-title, html.theme-joc .icon-btn {
+      background: #0E0B0A;
+    }
+    html.theme-joc .brush-wordmark {
+      display: block; position: absolute; left: 12px; bottom: 2px; width: 168px; height: 14px; z-index: 0; pointer-events: none;
+    }
+    html.theme-joc .app-bar:has(.icon-btn) .brush-wordmark { left: 52px; width: 140px; }
+    html.theme-joc .nav { background: #0E0B0A; }
+    html.theme-joc .brush-tab {
+      display: block; position: absolute; left: 50%; bottom: 10px; width: 44px; height: 10px; margin-left: -22px; z-index: 0; pointer-events: none;
+    }
+    html.theme-joc .nav-btn.active .brush-tab { display: block; }
+    html.theme-joc .nav-btn:not(.active) .brush-tab { display: none; }
+    html.theme-joc .filled-btn {
+      padding-right: 28px; overflow: hidden;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 7px, calc(100% - 8px) 16px, 100% 26px, calc(100% - 11px) 36px, 100% 100%, 0 100%);
+    }
+    html.theme-joc .brush-btn { display: none; }
+    html.theme-joc .bar > span {
+      background: linear-gradient(90deg, #E0452B, #FF7A2F, #FFB347);
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 25%, calc(100% - 4px) 52%, 100% 100%, 0 100%);
+    }
+    html.theme-joc .mini-face .brush-wordmark { left: 16px; bottom: 6px; display: block; }
+    html.theme-joc .saved { position: relative; }
+    html.theme-joc .brush-flick {
+      display: block; position: absolute; left: 0; top: 50%; width: 72px; height: 10px; margin-top: -5px; pointer-events: none; opacity: 0;
+      animation: flick 0.7s ease 1;
+    }
+    @keyframes flick { 0% { opacity: 0; transform: translateX(-8px); } 35% { opacity: 1; transform: translateX(4px); } 100% { opacity: 0; transform: translateX(16px); } }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+      html.theme-joc .brush-flick { display: none; }
+    }
   </style>
 </head>
 <body>
-  <p class="desktop-note">JociTube v3 mockup — playlists, numbered prefixes, SD card, player check. 390×844. v1 and v2 files are unchanged.</p>
+  <p class="desktop-note">JociTube v3 mockup — playlists, numbered prefixes, SD card, player check, JOC Radio theme, JSON import. 390×844. v1 and v2 files are unchanged.</p>
   <div class="phone" id="phone">
     <div class="status">
       <div class="status-time" id="clock">13:15</div>
@@ -129,8 +216,9 @@
         <p class="hint" style="padding-top:16px">Library tools for playlists and copying to a memory card. The in-app browser and download sheet are in the v2 mockup.</p>
         <div class="home-links">
           <button type="button" class="row" data-go="playlists"><div class="thumb t4"></div><div class="meta"><div class="title">Playlists</div><div class="sub">Create, reorder, numbered prefixes</div></div></button>
-          <button type="button" class="row" data-go="sdcard"><div class="thumb t2"></div><div class="meta"><div class="title">SD card</div><div class="sub">Copy files, check the radio</div></div></button>
+          <button type="button" class="row" data-go="sdcard"><div class="thumb t2"></div><div class="meta"><div class="title">SD card</div><div class="sub">Free space, organize, copy to the radio</div></div></button>
           <button type="button" class="row" data-go="compat"><div class="thumb t6"></div><div class="meta"><div class="title">Player check</div><div class="sub">Low-end MP3 and JOC H798</div></div></button>
+          <button type="button" class="row" data-go="export"><div class="thumb t5"></div><div class="meta"><div class="title">Share library</div><div class="sub">Export or import JSON between devices</div></div></button>
         </div>
       </div>
     </div>
@@ -138,6 +226,10 @@
     <div id="screen-playlists" class="screen">
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
+        <div class="section-label">Project</div>
+        <div class="list" style="padding-bottom:8px">
+          <div class="row" style="cursor:default"><div class="thumb t6"></div><div class="meta"><div class="title">Cairo study kit</div><div class="sub">Groups StarGurus and Quran mornings</div></div></div>
+        </div>
         <div class="section-label">Playlists</div>
         <div class="list" id="playlist-list"></div>
       </div>
@@ -147,7 +239,7 @@
     </div>
 
     <div id="screen-playlist" class="screen">
-      <div class="app-bar" style="color:var(--on-header)">
+      <div class="app-bar">
         <button type="button" class="icon-btn" data-go="playlists" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
         <div class="bar-title" id="pl-title">StarGurus</div>
         <button type="button" class="icon-btn" id="pl-rename" aria-label="Rename playlist"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 17.2V21h3.8L17.8 9.9l-3.8-3.8L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3c-.4-.4-1-.4-1.4 0l-1.8 1.8 3.8 3.8 1.7-1.9z"/></svg></button>
@@ -180,7 +272,7 @@
     </div>
 
     <div id="screen-preview" class="screen">
-      <div class="app-bar" style="color:var(--on-header)">
+      <div class="app-bar">
         <button type="button" class="icon-btn" data-go="playlist" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
         <div class="bar-title">Rename preview</div>
       </div>
@@ -191,7 +283,7 @@
     </div>
 
     <div id="screen-add" class="screen">
-      <div class="app-bar" style="color:var(--on-header)">
+      <div class="app-bar">
         <button type="button" class="icon-btn" data-go="files" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
         <div class="bar-title">Add to playlists</div>
       </div>
@@ -217,11 +309,32 @@
     <div id="screen-downloads" class="screen">
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
-        <div class="section-label">Downloads (example)</div>
-        <p class="hint">Finished items can be added to playlists from Files.</p>
+        <div class="mini">
+          <div class="mini-face" aria-hidden="true"></div>
+          <div class="mini-body">
+            <div class="title">Now playing (example)</div>
+            <div class="sub" style="white-space:normal">Example: Rain sounds for sleep</div>
+          </div>
+        </div>
+        <div class="section-label">Active</div>
+        <div class="list" style="padding-bottom:8px">
+          <div class="row" style="cursor:default">
+            <div class="dial" id="jazz-dial" aria-hidden="true"></div>
+            <div class="meta">
+              <div class="title">Example: Late Night Jazz Mix</div>
+              <div class="sub">62% · 4.1 MB of 6.6 MB · MP3</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label">Done</div>
         <div class="list">
-          <div class="row"><div class="thumb t2"></div><div class="meta"><div class="title">Example: Late Night Jazz Mix</div><div class="sub">Complete · MP3</div></div></div>
-          <div class="row"><div class="thumb t5"></div><div class="meta"><div class="title">Example: Rain sounds for sleep</div><div class="sub">Complete · MP3</div></div></div>
+          <div class="row" style="cursor:default">
+            <div class="thumb t5"></div>
+            <div class="meta">
+              <div class="title">Example: Rain sounds for sleep</div>
+              <div class="sub"><span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Saved · 8.2 MB · MP3</span></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -229,23 +342,79 @@
     <div id="screen-sdcard" class="screen">
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
-        <div class="section-label">SD card</div>
+        <div class="section-label">This card</div>
         <div class="card-info">
           <div class="title">Card detected (example)</div>
           <div class="sub" style="white-space:normal;margin-top:4px">TF card · 5.4 GB free of 16 GB · FAT32</div>
-          <div class="bar" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100" aria-label="Used space"><span style="width:66%"></span></div>
+          <div class="bar" role="progressbar" aria-valuenow="66" aria-valuemin="0" aria-valuemax="100" aria-label="Used space on card"><span style="width:66%"></span></div>
           <div class="sub">Used 10.6 GB of 16 GB (example figures)</div>
         </div>
-        <div class="note">On a real phone, Android will ask you to pick this card’s folder with SAF (Storage Access Framework). JociTube can only write where you grant access.</div>
-        <div class="actions">
-          <button type="button" class="filled-btn" data-go="compat">Copy current playlist…</button>
-          <button type="button" class="tonal-btn" id="btn-eject">Safe eject reminder</button>
+        <div class="section-label">Per project</div>
+        <div class="card-info" style="margin-top:0">
+          <div class="title">Cairo study kit on this card</div>
+          <div class="sub" style="white-space:normal;margin-top:4px">420 MB in /JociTube/Cairo-study-kit/</div>
+          <div class="bar" role="progressbar" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100" aria-label="Project used space"><span style="width:8%"></span></div>
+          <div class="sub">Small slice of the 16 GB card</div>
+        </div>
+        <div class="fit-ok">
+          <div class="flag ok">Will fit</div>
+          <div class="title" style="white-space:normal">Copy StarGurus (84 MB) — 5.4 GB free</div>
+        </div>
+        <div class="fit-no">
+          <div class="flag">Will not fit</div>
+          <div class="title" style="white-space:normal">Copy Lectures archive (6.2 GB) — only 5.4 GB free</div>
+        </div>
+        <div class="note">A real app uses SAF (Storage Access Framework): you pick the card folder before JociTube can write.</div>
+        <div class="actions row2">
+          <button type="button" class="filled-btn" data-go="compat">Copy playlist…</button>
+          <button type="button" class="tonal-btn" data-go="cardfiles">Organize…</button>
+        </div>
+        <div class="actions row2" style="padding-top:0">
+          <button type="button" class="tonal-btn" data-go="cleanup">Cleanup…</button>
+          <button type="button" class="tonal-btn" id="btn-eject">Safe eject</button>
         </div>
       </div>
     </div>
 
+    <div id="screen-cleanup" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="sdcard" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">Cleanup suggestions</div>
+      </div>
+      <div class="screen-body">
+        <p class="hint" style="padding-top:16px">Nothing is deleted until you preview and confirm. These are suggestions only (example).</p>
+        <div class="section-label">Duplicates</div>
+        <div class="list" style="padding-bottom:8px" id="cleanup-dups"></div>
+        <div class="section-label">Not in any playlist</div>
+        <div class="list" style="padding-bottom:8px" id="cleanup-orphan"></div>
+        <div class="section-label">Large files</div>
+        <div class="list" id="cleanup-large"></div>
+        <div class="actions">
+          <button type="button" class="filled-btn" id="cleanup-preview-btn">Preview selected cleanup</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-cardfiles" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="sdcard" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">On the card</div>
+      </div>
+      <div class="screen-body">
+        <p class="hint" style="padding-top:16px">Folder /JociTube/StarGurus/ — drag to reorder on the card itself.</p>
+        <div class="actions" style="padding-top:0;padding-bottom:8px">
+          <button type="button" class="filled-btn" id="btn-prefix">Apply numbered prefixes</button>
+          <div class="actions row2" style="padding:0">
+            <button type="button" class="tonal-btn" data-go="move">Move file…</button>
+            <button type="button" class="tonal-btn" data-go="fixorder">Fix order…</button>
+          </div>
+        </div>
+        <div class="list" id="card-list"></div>
+      </div>
+    </div>
+
     <div id="screen-compat" class="screen">
-      <div class="app-bar" style="color:var(--on-header)">
+      <div class="app-bar">
         <button type="button" class="icon-btn" data-go="playlist" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
         <div class="bar-title">Compatibility check</div>
       </div>
@@ -287,14 +456,71 @@
       </div>
     </div>
 
+    <div id="screen-export" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="settings" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">Export library</div>
+      </div>
+      <div class="screen-body">
+        <p class="hint" style="padding-top:16px">Includes playlists, projects, and an SD card file-tree snapshot. The file uses schema version 3.</p>
+        <pre class="json-box" id="export-json"></pre>
+        <div class="actions">
+          <button type="button" class="filled-btn" data-go="share">Share…</button>
+          <button type="button" class="tonal-btn" id="btn-save-json">Save to a file</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-import" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="settings" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">Import preview</div>
+      </div>
+      <div class="screen-body">
+        <p class="hint" style="padding-top:16px">From a file named jocitube-library-v3.json (example). Choose merge or replace before anything is applied.</p>
+        <div class="preview">
+          <div class="preview-row"><div class="before">Playlists</div><div class="after">3 lists · StarGurus conflicts (6 tracks here, 4 in the file)</div></div>
+          <div class="preview-row"><div class="before">Projects</div><div class="after">Cairo study kit (StarGurus, Quran mornings)</div></div>
+          <div class="preview-row"><div class="before">SD snapshot</div><div class="after">FAT32 · 16 GB tree, for reference only</div></div>
+          <div class="preview-row"><div class="before">Missing on this phone</div><div class="after">Guest-lecture-cairo.mp3 is in the file but not in My files</div></div>
+        </div>
+        <div class="section-label">If a list already exists</div>
+        <div class="scheme" role="radiogroup" aria-label="Import mode">
+          <button type="button" class="choice" id="imp-merge" aria-selected="true">Merge</button>
+          <button type="button" class="choice" id="imp-replace" aria-selected="false">Replace</button>
+        </div>
+        <p class="hint" id="imp-help">Merge keeps both and asks on name clashes. Missing files are listed, not downloaded.</p>
+        <div class="actions">
+          <button type="button" class="filled-btn" id="btn-import">Import</button>
+        </div>
+      </div>
+    </div>
+
     <div id="screen-settings" class="screen">
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
+        <div class="section-label">Theme</div>
+        <p class="hint">Default keeps the current look. JOC Radio is a dark extra theme (JOC Ember). Palette from a written description, not a photo of the radio. Pending Bety review.</p>
+        <div style="padding:0 16px 8px">
+          <button type="button" class="profile" id="theme-default" aria-checked="true">
+            <div class="title">Default</div>
+            <div class="sub">Current coral light look, #C43F36.</div>
+          </button>
+          <button type="button" class="profile" id="theme-joc" aria-checked="false">
+            <div class="title">JOC Radio</div>
+            <div class="sub">Dark grille, cream type, ember strokes. Buttons #B8321F with white labels.</div>
+          </button>
+        </div>
         <div class="section-label">Default player profile</div>
         <p class="hint">Used when you copy a playlist to a card. You can still change it on the check screen.</p>
-        <div style="padding:0 16px 16px">
+        <div style="padding:0 16px 8px">
           <button type="button" class="profile" data-prof="generic"><div class="title">Generic low-end MP3</div><div class="sub">Conservative defaults for small file players.</div></button>
           <button type="button" class="profile" data-prof="joc"><div class="title">JOC H798 / H798BT</div><div class="sub">MP3 on TF or USB. 16 GB card size is from a retailer listing, not the manual.</div></button>
+        </div>
+        <div class="section-label">Between devices</div>
+        <div class="actions" style="padding-top:0">
+          <button type="button" class="filled-btn" data-go="export">Export library as JSON</button>
+          <button type="button" class="tonal-btn" data-go="import">Import JSON…</button>
         </div>
       </div>
     </div>
@@ -328,11 +554,18 @@
         <button type="button" class="text-btn" id="dlg-ok">Delete</button>
       </div>
     </div>
+    <div class="sheet" id="share-sheet" hidden>
+      <h2>Share library</h2>
+      <button type="button" class="sheet-row" id="share-files">Save to Files</button>
+      <button type="button" class="sheet-row" id="share-nearby">Nearby / Bluetooth (example)</button>
+      <button type="button" class="sheet-row" id="share-cancel">Cancel</button>
+    </div>
     <div class="live" id="live" aria-live="polite"></div>
   </div>
   <script>
   (function () {
-    var capture = new URLSearchParams(location.search).has("capture");
+    var params = new URLSearchParams(location.search);
+    var capture = params.has("capture");
     if (capture) document.documentElement.classList.add("capture");
     var clock = document.getElementById("clock");
     function tick() {
@@ -341,6 +574,47 @@
     }
     tick();
     if (!capture) setInterval(tick, 10000);
+
+    var brushN = 0;
+    function brushMark() {
+      brushN += 1;
+      var id = "g-brush-" + brushN;
+      return '<svg class="brush-wordmark" aria-hidden="true" viewBox="0 0 180 16" width="180" height="16"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E0452B"/><stop offset="0.55" stop-color="#FF7A2F"/><stop offset="1" stop-color="#FFB347"/></linearGradient></defs><path d="M3 10 C 28 3, 58 14, 92 8 S 140 3, 177 11" fill="none" stroke="url(#' + id + ')" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    var BRUSH_TAB = '<svg class="brush-tab" aria-hidden="true" viewBox="0 0 44 10" width="44" height="10"><path d="M2 6 C 10 2, 20 8, 30 5 S 40 3, 42 6" fill="none" stroke="#FF7A2F" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    var BRUSH_BTN = '<svg class="brush-btn" aria-hidden="true" viewBox="0 0 22 32"><path d="M4 2 C 10 6, 8 14, 16 12 S 20 26, 8 30 L 22 30 L 22 2 Z" fill="#E0452B"/></svg>';
+    var BRUSH_FLICK = '<svg class="brush-flick" aria-hidden="true" viewBox="0 0 72 10"><path d="M1 6 C 16 2, 28 8, 48 4 S 68 3, 71 6" fill="none" stroke="#FF7A2F" stroke-width="3" stroke-linecap="round"/></svg>';
+
+    function decorate() {
+      document.querySelectorAll(".app-bar, .mini-face").forEach(function (el) {
+        if (!el.querySelector(".brush-wordmark")) el.insertAdjacentHTML("afterbegin", brushMark());
+      });
+      document.querySelectorAll(".nav-btn").forEach(function (el) {
+        if (!el.querySelector(".brush-tab")) el.insertAdjacentHTML("afterbegin", BRUSH_TAB);
+      });
+      document.querySelectorAll(".filled-btn").forEach(function (el) {
+        if (!el.querySelector(".brush-btn")) el.insertAdjacentHTML("beforeend", BRUSH_BTN);
+      });
+      document.querySelectorAll(".saved").forEach(function (el) {
+        if (!el.querySelector(".brush-flick")) el.insertAdjacentHTML("afterbegin", BRUSH_FLICK);
+      });
+    }
+    function buildDial(el, pct) {
+      el.innerHTML = "";
+      for (var i = 0; i < 11; i++) {
+        var t = document.createElement("span");
+        t.className = "dial-tick";
+        t.style.transform = "rotate(" + (-60 + i * 12) + "deg)";
+        el.appendChild(t);
+      }
+      var n = document.createElement("span");
+      n.className = "dial-needle";
+      n.style.transform = "rotate(" + (-60 + 120 * pct / 100) + "deg)";
+      el.appendChild(n);
+      var h = document.createElement("span");
+      h.className = "dial-hub";
+      el.appendChild(h);
+    }
 
     var SCHEME = { dash: "-", under: "_", space: " " };
     var downloads = [
@@ -352,19 +626,31 @@
       { id: "food", title: "Example: Street food in Toronto", file: "Street food in Toronto.mp3", thumb: "t3", kind: "mp3", art: true }
     ];
     var playlists = [
-      { id: "sg", name: "StarGurus", numbered: true, scheme: "dash", tracks: ["jazz","rain","baqara","walk","long","food","jazz"] },
+      { id: "sg", name: "StarGurus", numbered: true, scheme: "dash", tracks: ["jazz","rain","baqara","walk","long","food"] },
       { id: "qm", name: "Quran mornings", numbered: true, scheme: "dash", tracks: ["baqara","rain"] },
       { id: "lec", name: "Lectures", numbered: false, scheme: "dash", tracks: ["long","jazz"] }
     ];
-    // unique tracks for StarGurus — fix accidental dup
-    playlists[0].tracks = ["jazz","rain","baqara","walk","long","food"];
+    var projects = [
+      { id: "cairo", name: "Cairo study kit", playlistIds: ["sg", "qm"] }
+    ];
+    var cardFiles = [
+      { id: "c1", file: "01-Late-Night-Jazz-Mix.mp3", folder: "StarGurus" },
+      { id: "c2", file: "02-Rain-sounds-for-sleep.mp3", folder: "StarGurus" },
+      { id: "c3", file: "03-Surat-al-Baqara.mp3", folder: "StarGurus" },
+      { id: "c4", file: "04-City-walk-at-dusk.mp3", folder: "StarGurus" },
+      { id: "c5", file: "05-Diplomacy-A1-w03.mp3", folder: "StarGurus" },
+      { id: "c6", file: "06-Street-food-in-Toronto.mp3", folder: "StarGurus" }
+    ];
+    var cleanupSel = { d1: true, o1: true, l1: false, l2: false };
 
     var currentId = "sg";
     var profile = "joc";
+    var theme = params.get("theme") === "joc" ? "joc" : "default";
     var addSelected = { sg: true, qm: false, lec: false };
     var issuesFixed = {};
     var dlgMode = "delete";
     var copyDone = false;
+    var importMode = "merge";
 
     function announce(m) { document.getElementById("live").textContent = m; }
     function item(id) { return downloads.filter(function (d) { return d.id === id; })[0]; }
@@ -382,6 +668,13 @@
       if (track.long) base = "Diplomacy-A1-w03.mp3";
       if (track.kind === "m4a") base = base.replace(/\.m4a$/i, ".mp3");
       return prefix(i, pl.tracks.length, pl.scheme) + base;
+    }
+    function applyTheme() {
+      document.documentElement.classList.toggle("theme-joc", theme === "joc");
+      var d = document.getElementById("theme-default");
+      var j = document.getElementById("theme-joc");
+      if (d) d.setAttribute("aria-checked", theme === "default" ? "true" : "false");
+      if (j) j.setAttribute("aria-checked", theme === "joc" ? "true" : "false");
     }
 
     function renderPlaylists() {
@@ -410,10 +703,10 @@
         var label = pl.numbered ? '<span class="num">' + prefix(i, pl.tracks.length, pl.scheme).replace(/[-_ ]$/, "") + "</span> " + t.title : t.title;
         return '<div class="row track" data-idx="' + i + '"><div class="handle" data-drag="' + i + '" aria-label="Drag to reorder ' + t.title + '"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 9h16v2H4V9zm0 6h16v2H4v-2z"/></svg></div><div class="meta"><div class="title">' + label + '</div><div class="sub">' + (pl.numbered ? exportedName(t, i, pl) : t.file) + "</div></div></div>";
       }).join("");
-      bindDrag(list);
+      bindDrag(list, function () { return current().tracks; }, renderTracks);
     }
 
-    function bindDrag(list) {
+    function bindDrag(list, getArr, after) {
       var startY = 0, from = -1;
       list.querySelectorAll("[data-drag]").forEach(function (h) {
         h.addEventListener("pointerdown", function (e) {
@@ -431,11 +724,11 @@
             var r = rows[i].getBoundingClientRect();
             var mid = r.top + r.height / 2;
             if (y < mid && i !== from) {
-              var pl = current();
-              var t = pl.tracks.splice(from, 1)[0];
-              pl.tracks.splice(i, 0, t);
+              var arr = getArr();
+              var t = arr.splice(from, 1)[0];
+              arr.splice(i, 0, t);
               from = i;
-              renderTracks();
+              after();
               announce("Renumbered after reorder");
               break;
             }
@@ -469,8 +762,60 @@
       }).join("");
     }
 
+    function renderCardFiles() {
+      var list = document.getElementById("card-list");
+      var n = cardFiles.length;
+      list.innerHTML = cardFiles.map(function (f, i) {
+        return '<div class="row track" data-idx="' + i + '"><div class="handle" data-drag="' + i + '" aria-label="Drag to reorder ' + f.file + '"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 9h16v2H4V9zm0 6h16v2H4v-2z"/></svg></div><div class="meta"><div class="title">' + f.file + '</div><div class="sub">/JociTube/' + f.folder + '/</div></div></div>';
+      }).join("");
+      bindDrag(list, function () { return cardFiles; }, function () {
+        var pl = current();
+        cardFiles.forEach(function (f, i) {
+          var bare = f.file.replace(/^\d+[-_ ]/, "");
+          f.file = prefix(i, cardFiles.length, pl.scheme) + bare;
+        });
+        renderCardFiles();
+      });
+    }
+
+    function renderCleanup() {
+      function row(id, title, sub) {
+        var on = !!cleanupSel[id];
+        return '<button type="button" class="row" role="checkbox" aria-checked="' + on + '" data-clean="' + id + '"><span class="check"></span><div class="meta"><div class="title">' + title + '</div><div class="sub" style="white-space:normal">' + sub + "</div></div></button>";
+      }
+      document.getElementById("cleanup-dups").innerHTML = row("d1", "Late Night Jazz Mix.mp3", "Same audio as 01-Late-Night-Jazz-Mix.mp3");
+      document.getElementById("cleanup-orphan").innerHTML = row("o1", "Interview-clip.mp3", "On the card, not in any playlist (2.4 MB)");
+      document.getElementById("cleanup-large").innerHTML =
+        row("l1", "concert-set.mp3", "210 MB") + row("l2", "lecture-full.mp3", "180 MB");
+    }
+
+    function payload() {
+      return {
+        version: "3",
+        exportedAt: "2026-11-27T13:15:00-05:00",
+        playlists: playlists.map(function (p) {
+          return { id: p.id, name: p.name, numbered: p.numbered, scheme: p.scheme, tracks: p.tracks.map(function (id) {
+            var t = item(id);
+            return { id: id, file: t.file, title: t.title };
+          }) };
+        }),
+        projects: projects,
+        sdCardSnapshot: {
+          filesystem: "FAT32",
+          totalBytes: 16000000000,
+          freeBytes: 5400000000,
+          tree: [
+            { path: "/JociTube/StarGurus/", files: cardFiles.map(function (f) { return f.file; }) },
+            { path: "/JociTube/Quran-mornings/", files: ["01-Surat-al-Baqara.mp3", "02-Rain-sounds-for-sleep.mp3"] }
+          ]
+        }
+      };
+    }
+    function renderExport() {
+      document.getElementById("export-json").textContent = JSON.stringify(payload(), null, 2);
+    }
+
     function issueState() {
-      var pl = current();
       var items = [
         { id: "fmt", title: "Convert City walk at dusk to MP3 CBR 192 kbps, 44.1 kHz", why: "It is M4A, which this radio may not play.", flag: "M4A" },
         { id: "art", title: "Strip large cover art", why: "Embedded art can crash or slow low-end players.", flag: "Cover art" },
@@ -478,7 +823,7 @@
         { id: "ar", title: "Shorten the Arabic filename", why: "Non-Latin names may show as boxes on this radio.", flag: "Filename" },
         { id: "long", title: "Shorten the long lecture filename", why: "Deep or very long names fail on FAT32 players.", flag: "Filename" },
         { id: "fold", title: "Use a shallow folder: /JociTube/StarGurus/", why: "Keep one folder per playlist, no deep trees.", flag: "Folders" },
-        { id: "count", title: "12 files in this folder (ok)", why: "Keep the count per folder modest for cheap players.", flag: "Count", ok: true },
+        { id: "count", title: "6 files in this folder (ok)", why: "Keep the count per folder modest for cheap players.", flag: "Count", ok: true },
         { id: "fat", title: "Card is FAT32", why: "This card reports FAT32. A 32 GB cap for the JOC radio is unverified; this example is 16 GB.", flag: "FAT32", ok: true }
       ];
       if (profile === "generic") {
@@ -495,6 +840,7 @@
         return '<div class="issue"><div><div class="flag ' + (fixed ? "ok" : "") + '">' + (fixed ? "OK · " : "Flag · ") + it.flag + '</div><div class="title" style="white-space:normal">' + it.title + '</div><div class="sub" style="white-space:normal">' + it.why + "</div></div>" +
           (fixed ? "" : '<button type="button" class="tonal-btn" data-fix="' + it.id + '" style="height:48px">Fix</button>') + "</div>";
       }).join("");
+      decorate();
     }
 
     function openDlg(mode, pl) {
@@ -502,6 +848,8 @@
       var input = document.getElementById("dlg-input");
       var ok = document.getElementById("dlg-ok");
       input.hidden = true;
+      document.getElementById("dlg-cancel").textContent = "Cancel";
+      ok.style.color = "";
       if (mode === "delete") {
         document.getElementById("dlg-title").textContent = "Delete playlist?";
         document.getElementById("dlg-body").textContent = "Delete “" + pl.name + "”? The list is removed. The audio files stay on the phone.";
@@ -511,22 +859,38 @@
         document.getElementById("dlg-title").textContent = "New playlist";
         document.getElementById("dlg-body").textContent = "Name this list.";
         input.hidden = false; input.value = ""; input.focus();
-        ok.textContent = "Create"; ok.style.color = "";
+        ok.textContent = "Create";
       } else if (mode === "rename") {
         document.getElementById("dlg-title").textContent = "Rename playlist";
         document.getElementById("dlg-body").textContent = "Choose a new name.";
         input.hidden = false; input.value = current().name;
-        ok.textContent = "Save"; ok.style.color = "";
+        ok.textContent = "Save";
       } else if (mode === "conflict") {
         document.getElementById("dlg-title").textContent = "File already on the card";
         document.getElementById("dlg-body").textContent = "01-Late-Night-Jazz-Mix.mp3 already exists in /JociTube/StarGurus/. Skip it or overwrite?";
-        ok.textContent = "Overwrite"; ok.style.color = "";
+        ok.textContent = "Overwrite";
         document.getElementById("dlg-cancel").textContent = "Skip";
       } else if (mode === "eject") {
         document.getElementById("dlg-title").textContent = "Eject safely";
         document.getElementById("dlg-body").textContent = "Copy finished. Use Safe eject, wait for the phone to say the card is ready, then remove it. Pulling it out now can corrupt files.";
-        ok.textContent = "OK"; ok.style.color = "";
-        document.getElementById("dlg-cancel").textContent = "Cancel";
+        ok.textContent = "OK";
+      } else if (mode === "cleanup") {
+        document.getElementById("dlg-title").textContent = "Delete these files?";
+        document.getElementById("dlg-body").textContent = "Preview: Late Night Jazz Mix.mp3 (duplicate) and Interview-clip.mp3 (not in any playlist). This cannot be undone in the mock. Nothing was deleted yet.";
+        ok.textContent = "Delete selected";
+        ok.style.color = "var(--error)";
+      } else if (mode === "move") {
+        document.getElementById("dlg-title").textContent = "Move to another folder";
+        document.getElementById("dlg-body").textContent = "Move 06-Street-food-in-Toronto.mp3 from /JociTube/StarGurus/ to /JociTube/Quran-mornings/?";
+        ok.textContent = "Move";
+      } else if (mode === "fixorder") {
+        document.getElementById("dlg-title").textContent = "Fix order for low-end players";
+        document.getElementById("dlg-body").textContent = "This rewrites numbered names, then re-copies the files in list order. Some cheap players ignore the name and play in FAT write order, so a recopy is required. Do not remove the card until it finishes.";
+        ok.textContent = "Rewrite and recopy";
+      } else if (mode === "saved") {
+        document.getElementById("dlg-title").textContent = "Saved";
+        document.getElementById("dlg-body").textContent = "Example file saved to /Download/jocitube-library-v3.json.";
+        ok.textContent = "OK";
       }
       document.getElementById("dlg").classList.add("show");
       document.getElementById("dlg").hidden = false;
@@ -540,13 +904,26 @@
       document.getElementById("scrim").hidden = true;
       document.getElementById("dlg-cancel").textContent = "Cancel";
     }
+    function closeSheet() {
+      document.getElementById("share-sheet").classList.remove("show");
+      document.getElementById("share-sheet").hidden = true;
+      document.getElementById("scrim").classList.remove("show");
+      document.getElementById("scrim").hidden = true;
+    }
 
     function showScreen(name) {
       document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
-      var map = { home: "screen-home", playlists: "screen-playlists", playlist: "screen-playlist", preview: "screen-preview", add: "screen-add", files: "screen-files", downloads: "screen-downloads", sdcard: "screen-sdcard", compat: "screen-compat", copy: "screen-copy", settings: "screen-settings", delete: "screen-playlists", create: "screen-playlists", rename: "screen-playlist", conflict: "screen-copy", eject: "screen-copy" };
+      var map = {
+        home: "screen-home", playlists: "screen-playlists", playlist: "screen-playlist", preview: "screen-preview",
+        add: "screen-add", files: "screen-files", downloads: "screen-downloads", sdcard: "screen-sdcard",
+        compat: "screen-compat", copy: "screen-copy", settings: "screen-settings",
+        delete: "screen-playlists", create: "screen-playlists", rename: "screen-playlist",
+        conflict: "screen-copy", eject: "screen-copy",
+        export: "screen-export", share: "screen-export", import: "screen-import",
+        cleanup: "screen-cleanup", cardfiles: "screen-cardfiles", move: "screen-cardfiles", fixorder: "screen-cardfiles"
+      };
       document.getElementById(map[name] || "screen-home").classList.add("active");
-      var tab = (name === "downloads") ? "downloads" : (name === "files" || name === "add") ? "files" : (name === "settings") ? "settings" : (name === "home") ? "home" : "playlists";
-      if (name === "sdcard" || name === "compat" || name === "copy" || name === "eject" || name === "conflict") tab = "playlists";
+      var tab = (name === "downloads") ? "downloads" : (name === "files" || name === "add") ? "files" : (name === "settings" || name === "export" || name === "share" || name === "import") ? "settings" : (name === "home") ? "home" : "playlists";
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         var on = b.getAttribute("data-nav") === tab;
         b.classList.toggle("active", on);
@@ -562,26 +939,44 @@
     function applyRoute() {
       var name = (location.hash || "#home").replace(/^#/, "").split("?")[0] || "home";
       closeDlg();
+      closeSheet();
       if (name === "playlists" || name === "delete" || name === "create") renderPlaylists();
       if (name === "playlist" || name === "rename") renderTracks();
       if (name === "preview") renderPreview();
       if (name === "add") renderAdd();
       if (name === "files") renderFiles();
       if (name === "compat") renderIssues();
+      if (name === "export" || name === "share") renderExport();
+      if (name === "cleanup") renderCleanup();
+      if (name === "cardfiles" || name === "move" || name === "fixorder") renderCardFiles();
       if (name === "copy" || name === "eject" || name === "conflict") {
         if (name === "eject" || copyDone) {
           document.getElementById("copy-title").textContent = "Copy complete · /JociTube/StarGurus/";
           document.getElementById("copy-sub").textContent = "6 files copied (example). Eject the card safely before you remove it.";
           document.getElementById("copy-bar").style.width = "100%";
           document.getElementById("copy-pct").textContent = "100%";
+        } else if (name === "fixorder") {
+          document.getElementById("copy-title").textContent = "Re-copying in play order";
+          document.getElementById("copy-sub").textContent = "Rewriting names, then copying 3 of 6 so FAT write order matches the list.";
+          document.getElementById("copy-bar").style.width = "50%";
+          document.getElementById("copy-pct").textContent = "50% · do not remove the card";
         }
       }
       showScreen(name);
+      decorate();
       if (name === "delete") openDlg("delete", current());
       if (name === "create") openDlg("create");
       if (name === "rename") openDlg("rename");
       if (name === "conflict") openDlg("conflict");
       if (name === "eject") openDlg("eject");
+      if (name === "move") openDlg("move");
+      if (name === "fixorder") openDlg("fixorder");
+      if (name === "share") {
+        document.getElementById("share-sheet").classList.add("show");
+        document.getElementById("share-sheet").hidden = false;
+        document.getElementById("scrim").classList.add("show");
+        document.getElementById("scrim").hidden = false;
+      }
     }
 
     document.getElementById("phone").addEventListener("click", function (e) {
@@ -605,10 +1000,16 @@
         addSelected[id] = !addSelected[id];
         renderAdd(); return;
       }
+      var cl = e.target.closest("[data-clean]");
+      if (cl) {
+        var cid = cl.getAttribute("data-clean");
+        cleanupSel[cid] = !cleanupSel[cid];
+        renderCleanup(); return;
+      }
       var fix = e.target.closest("[data-fix]");
       if (fix) { issuesFixed[fix.getAttribute("data-fix")] = true; renderIssues(); announce("Fix applied (example)"); return; }
       var pr = e.target.closest("[data-prof]");
-      if (pr) { profile = pr.getAttribute("data-prof"); go("settings"); announce("Profile saved"); return; }
+      if (pr) { profile = pr.getAttribute("data-prof"); applyRoute(); announce("Profile saved"); return; }
     });
 
     document.getElementById("fab-create").addEventListener("click", function () { go("create"); });
@@ -636,9 +1037,44 @@
     });
     document.getElementById("btn-eject").addEventListener("click", function () { copyDone = true; go("eject"); });
     document.getElementById("sim-conflict").addEventListener("click", function () { go("conflict"); });
+    document.getElementById("theme-default").addEventListener("click", function () { theme = "default"; applyTheme(); announce("Default theme"); });
+    document.getElementById("theme-joc").addEventListener("click", function () { theme = "joc"; applyTheme(); announce("JOC Radio theme"); });
+    document.getElementById("btn-save-json").addEventListener("click", function () { openDlg("saved"); });
+    document.getElementById("btn-import").addEventListener("click", function () {
+      announce(importMode === "replace" ? "Library replaced from file (example)" : "Library merged. StarGurus was kept and the clash was listed. Missing file noted.");
+      go("playlists");
+    });
+    document.getElementById("imp-merge").addEventListener("click", function () {
+      importMode = "merge";
+      document.getElementById("imp-merge").setAttribute("aria-selected", "true");
+      document.getElementById("imp-replace").setAttribute("aria-selected", "false");
+      document.getElementById("imp-help").textContent = "Merge keeps both and asks on name clashes. Missing files are listed, not downloaded.";
+    });
+    document.getElementById("imp-replace").addEventListener("click", function () {
+      importMode = "replace";
+      document.getElementById("imp-merge").setAttribute("aria-selected", "false");
+      document.getElementById("imp-replace").setAttribute("aria-selected", "true");
+      document.getElementById("imp-help").textContent = "Replace overwrites lists and projects on this phone with the file. Missing files are still only flagged.";
+    });
+    document.getElementById("cleanup-preview-btn").addEventListener("click", function () { openDlg("cleanup"); });
+    document.getElementById("btn-prefix").addEventListener("click", function () {
+      var pl = current();
+      cardFiles.forEach(function (f, i) {
+        var bare = f.file.replace(/^\d+[-_ ]/, "");
+        f.file = prefix(i, cardFiles.length, pl.scheme) + bare;
+      });
+      renderCardFiles();
+      announce("Prefixes refreshed on the card (example)");
+    });
+    document.getElementById("share-files").addEventListener("click", function () { closeSheet(); openDlg("saved"); });
+    document.getElementById("share-nearby").addEventListener("click", function () { closeSheet(); announce("Shared (example)"); history.pushState(null, "", "#export"); });
+    document.getElementById("share-cancel").addEventListener("click", function () { closeSheet(); history.pushState(null, "", "#export"); });
     document.getElementById("dlg-cancel").addEventListener("click", function () {
       if (dlgMode === "conflict") { announce("Skipped duplicate"); closeDlg(); history.pushState(null, "", "#copy"); }
       else if (dlgMode === "eject") { closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute(); }
+      else if (dlgMode === "cleanup") { closeDlg(); history.pushState(null, "", "#cleanup"); }
+      else if (dlgMode === "move" || dlgMode === "fixorder") { closeDlg(); history.pushState(null, "", "#cardfiles"); applyRoute(); }
+      else if (dlgMode === "saved") { closeDlg(); }
       else { closeDlg(); history.pushState(null, "", dlgMode === "rename" ? "#playlist" : "#playlists"); applyRoute(); }
     });
     document.getElementById("dlg-ok").addEventListener("click", function () {
@@ -658,11 +1094,37 @@
         announce("Overwrite chosen (example)"); closeDlg(); history.pushState(null, "", "#copy");
       } else if (dlgMode === "eject") {
         announce("Safe eject acknowledged"); closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute();
+      } else if (dlgMode === "cleanup") {
+        announce("Selected files removed from the card (example). Nothing was auto-deleted.");
+        closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute();
+      } else if (dlgMode === "move") {
+        cardFiles[5].folder = "Quran-mornings";
+        renderCardFiles();
+        announce("File moved to /JociTube/Quran-mornings/");
+        closeDlg(); history.pushState(null, "", "#cardfiles");
+      } else if (dlgMode === "fixorder") {
+        closeDlg();
+        copyDone = false;
+        document.getElementById("copy-title").textContent = "Re-copying in play order";
+        document.getElementById("copy-sub").textContent = "Rewriting names, then copying 3 of 6 so FAT write order matches the list.";
+        document.getElementById("copy-bar").style.width = "50%";
+        document.getElementById("copy-pct").textContent = "50% · do not remove the card";
+        history.pushState(null, "", "#copy");
+        showScreen("copy");
+        announce("Re-copying in sequence for FAT write order");
+      } else if (dlgMode === "saved") {
+        closeDlg();
       }
     });
-    document.getElementById("scrim").addEventListener("click", function () { document.getElementById("dlg-cancel").click(); });
+    document.getElementById("scrim").addEventListener("click", function () {
+      if (!document.getElementById("share-sheet").hidden) { document.getElementById("share-cancel").click(); }
+      else document.getElementById("dlg-cancel").click();
+    });
 
     window.addEventListener("hashchange", applyRoute);
+    decorate();
+    applyTheme();
+    buildDial(document.getElementById("jazz-dial"), 62);
     renderPlaylists(); renderTracks(); renderFiles(); renderAdd(); renderIssues();
     applyRoute();
     if (capture) clock.textContent = "13:15";
