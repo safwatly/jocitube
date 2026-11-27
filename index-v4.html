@@ -87,6 +87,19 @@
     .skipped { opacity: 0.55; }
     .undo { margin: 8px 16px 0; padding: 8px 12px; background: var(--surface-container-high); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 14px/20px var(--font); }
     .undo[hidden] { display: none !important; }
+    .check { width: 22px; height: 22px; border-radius: 4px; border: 2px solid var(--outline); display: inline-block; position: relative; flex: 0 0 22px; margin: 0 8px; }
+    .row[aria-checked="true"] .check { background: var(--primary); border-color: var(--primary); }
+    .row[aria-checked="true"] .check::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 12px; border: 2px solid var(--on-primary); border-top: 0; border-left: 0; transform: rotate(45deg); }
+    .scrim { display: none; position: absolute; inset: 0; background: var(--scrim); z-index: 5; }
+    .scrim.show { display: block; }
+    .dialog { display: none; position: absolute; left: 24px; right: 24px; top: 28%; background: var(--surface-container); border-radius: var(--radius-lg); z-index: 7; padding: 20px 16px 12px; box-shadow: 0 16px 40px rgba(28,27,27,0.28); }
+    .dialog.show { display: block; }
+    .dialog h2 { font: 600 16px/24px var(--font); margin-bottom: 8px; }
+    .dialog p { font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+    #dlg-cancel { color: var(--on-surface-variant); }
+    #dlg-ok { color: var(--primary); }
+    html.ai-off #ai-config { display: none; }
     .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .off-gate { margin: 16px; padding: 16px; background: var(--surface-container); border-radius: var(--radius-md); }
     html.ai-off .needs-ai { display: none; }
@@ -111,7 +124,7 @@
       <div class="screen-body">
         <p class="hint" style="padding-top:16px">v4 slice: optional AI search and card organize. Playlists, SD copy and the JOC Radio theme stay in the v3 mockup.</p>
         <div class="list">
-          <button type="button" class="row" data-go="search" style="cursor:pointer"><div class="thumb t4"></div><div class="meta"><div class="title">AI YouTube search</div><div class="sub">Natural language, then ranked results</div></div></button>
+          <button type="button" class="row" data-go="search" style="cursor:pointer"><div class="thumb t4"></div><div class="meta"><div class="title">AI search</div><div class="sub">Natural language, then ranked results</div></div></button>
           <button type="button" class="row" data-go="organize" style="cursor:pointer"><div class="thumb t2"></div><div class="meta"><div class="title">AI organize on the card</div><div class="sub">Folders, prefixes, Arabic names</div></div></button>
           <button type="button" class="row" data-go="settings" style="cursor:pointer"><div class="thumb t6"></div><div class="meta"><div class="title">AI settings</div><div class="sub">Off by default · your key or a local model</div></div></button>
         </div>
@@ -132,6 +145,7 @@
           </div>
         </div>
         <div class="note">Privacy: only titles, filenames and your typed query can leave this phone. Audio and video never leave the device. Nothing is sent while AI is off.</div>
+        <p class="hint" id="ai-config-hint">Turn on AI features to choose your API or a local model.</p>
         <div id="ai-config">
           <div class="section-label">Where it runs</div>
           <div class="scheme" role="radiogroup" aria-label="AI backend">
@@ -150,7 +164,7 @@
     <div id="screen-search" class="screen">
       <div class="app-bar">
         <button type="button" class="icon-btn" data-go="home" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
-        <div class="bar-title">AI YouTube search</div>
+        <div class="bar-title">AI search</div>
       </div>
       <div class="screen-body">
         <div class="off-gate">
@@ -160,6 +174,7 @@
         </div>
         <div class="needs-ai">
           <p class="hint" style="padding-top:16px">Describe what you want. JociTube turns it into a search query and filters, then ranks the results.</p>
+          <div style="padding:0 16px 8px"><span class="chip" id="via-chip">Via your API</span></div>
           <textarea class="search-q" id="nl-query" rows="2">quiet Quran recitations under 10 min</textarea>
           <div class="actions" style="padding-top:0"><button type="button" class="filled-btn" id="btn-search">Search</button></div>
           <div id="search-out">
@@ -189,7 +204,7 @@
           <button type="button" class="filled-btn" data-go="settings" style="width:100%">Open Settings</button>
         </div>
         <div class="needs-ai">
-          <p class="hint" style="padding-top:16px">Suggestions for this card (example). Apply or skip each row. Nothing is auto-deleted. Arabic names are offered in Latin so a JOC radio can show them.</p>
+          <p class="hint" style="padding-top:16px">Suggestions for this card (example). Tick the rows to include, then confirm before any names are written. Nothing is auto-deleted. Arabic names are offered in Latin so a JOC radio can show them.</p>
           <div class="note">Folders: /JociTube/Quran-mornings/ and /JociTube/StarGurus/. Prefix scheme 01-.</div>
           <div id="undo-bar" class="undo" hidden>
             <span id="undo-msg">3 changes applied</span>
@@ -219,6 +234,15 @@
       </button>
       <div class="home-indicator" aria-hidden="true"></div>
     </nav>
+        <div class="scrim" id="scrim" hidden></div>
+    <div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" hidden>
+      <h2 id="dlg-title">Rename these files?</h2>
+      <p id="dlg-body">Rename 3 files on the card as shown? You can undo afterwards. Nothing will be deleted.</p>
+      <div class="dialog-actions">
+        <button type="button" class="text-btn" id="dlg-cancel">Cancel</button>
+        <button type="button" class="text-btn" id="dlg-ok">Rename files</button>
+      </div>
+    </div>
     <div class="live" id="live" aria-live="polite"></div>
   </div>
   <script>
@@ -254,7 +278,16 @@
       document.documentElement.classList.toggle("ai-on", aiOn);
       document.documentElement.classList.toggle("ai-off", !aiOn);
       document.getElementById("ai-switch").setAttribute("aria-checked", aiOn ? "true" : "false");
-      document.getElementById("ai-config").style.opacity = aiOn ? "1" : "0.55";
+      document.getElementById("ai-config").hidden = !aiOn;
+      document.getElementById("ai-config-hint").hidden = aiOn;
+      document.querySelectorAll("#ai-config input, #ai-config .choice").forEach(function (el) {
+        el.disabled = !aiOn;
+      });
+      syncVia();
+    }
+    function syncVia() {
+      var chip = document.getElementById("via-chip");
+      if (chip) chip.textContent = backend === "ollama" ? "On this phone" : "Via your API";
     }
     function setBackend(name) {
       backend = name;
@@ -269,6 +302,7 @@
         document.getElementById("endpoint").value = "https://api.example-compatible.invalid/v1";
         document.getElementById("key-label").textContent = "API key";
       }
+      syncVia();
     }
     function renderSearch() {
       document.getElementById("search-list").innerHTML = results.map(function (r) {
@@ -277,14 +311,36 @@
     }
     function renderOrg() {
       document.getElementById("org-list").innerHTML = items.map(function (it) {
-        var st = it.state === "applied" ? '<div class="flag ok">Applied</div>' : it.state === "skipped" ? '<div class="flag">Skipped</div>' : "";
-        var cls = it.state === "skipped" ? " row skipped" : " row";
-        var chk = it.state === "pending" ? '<button type="button" class="text-btn" data-tog="' + it.id + '">' + (it.sel ? "Apply" : "Skip") + "</button>" : "";
-        return '<div class="' + cls + '" style="grid-template-columns:1fr auto;align-items:start"><div class="meta">' + st + '<div class="diff-before">' + it.before + '</div><div class="diff-after">' + it.after + '</div><div class="why">' + it.why + "</div></div>" + chk + "</div>";
+        var st = it.state === "applied" ? '<div class="flag ok">Applied</div>' : it.state === "skipped" ? '<div class="flag">Skipped</div>' : (it.sel ? '<div class="flag ok">Selected</div>' : '<div class="flag">Skip</div>');
+        var cls = (it.state === "skipped" || (it.state === "pending" && !it.sel)) ? "row skipped" : "row";
+        var box = it.state === "pending" ? '<span class="check"></span>' : "<span></span>";
+        return '<button type="button" class="' + cls + '" role="checkbox" aria-checked="' + (it.sel && it.state === "pending" ? "true" : "false") + '" data-tog="' + it.id + '" ' + (it.state === "pending" ? "" : "disabled") + '>' + box + '<div class="meta">' + st + '<div class="diff-before">' + it.before + '</div><div class="diff-after">' + it.after + '</div><div class="why">' + it.why + "</div></div></button>";
       }).join("");
       var bar = document.getElementById("undo-bar");
       if (lastApplied.length) { bar.hidden = false; document.getElementById("undo-msg").textContent = lastApplied.length + " changes applied"; }
       else bar.hidden = true;
+    }
+    function openDlg() {
+      var n = items.filter(function (it) { return it.state === "pending" && it.sel; }).length;
+      document.getElementById("dlg-title").textContent = "Rename these files?";
+      document.getElementById("dlg-body").textContent = "Rename " + n + " file" + (n === 1 ? "" : "s") + " on the card as shown? You can undo afterwards. Nothing will be deleted.";
+      document.getElementById("dlg").classList.add("show");
+      document.getElementById("dlg").hidden = false;
+      document.getElementById("scrim").classList.add("show");
+      document.getElementById("scrim").hidden = false;
+    }
+    function closeDlg() {
+      document.getElementById("dlg").classList.remove("show");
+      document.getElementById("dlg").hidden = true;
+      document.getElementById("scrim").classList.remove("show");
+      document.getElementById("scrim").hidden = true;
+    }
+    function applySelected() {
+      lastApplied = [];
+      items.forEach(function (it) {
+        if (it.state === "pending" && it.sel) { it.state = "applied"; lastApplied.push(it.id); }
+      });
+      renderOrg(); announce("Applied selected suggestions. Undo is available.");
     }
 
     function showScreen(name) {
@@ -303,9 +359,11 @@
     }
     function applyRoute() {
       var name = (location.hash || "#home").replace(/^#/, "").split("?")[0] || "home";
+      closeDlg();
       if (name === "search") renderSearch();
-      if (name === "organize") renderOrg();
-      showScreen(name);
+      if (name === "organize" || name === "organize-confirm") renderOrg();
+      showScreen(name === "organize-confirm" ? "organize" : name);
+      if (name === "organize-confirm") openDlg();
     }
 
     document.getElementById("phone").addEventListener("click", function (e) {
@@ -327,13 +385,10 @@
     document.getElementById("be-openai").addEventListener("click", function () { setBackend("openai"); });
     document.getElementById("be-ollama").addEventListener("click", function () { setBackend("ollama"); });
     document.getElementById("btn-search").addEventListener("click", function () { renderSearch(); announce("Search ranked (example)"); });
-    document.getElementById("btn-apply-sel").addEventListener("click", function () {
-      lastApplied = [];
-      items.forEach(function (it) {
-        if (it.state === "pending" && it.sel) { it.state = "applied"; lastApplied.push(it.id); }
-      });
-      renderOrg(); announce("Applied selected suggestions. Undo is available.");
-    });
+    document.getElementById("btn-apply-sel").addEventListener("click", function () { go("organize-confirm"); });
+    document.getElementById("dlg-cancel").addEventListener("click", function () { closeDlg(); history.pushState(null, "", "#organize"); });
+    document.getElementById("dlg-ok").addEventListener("click", function () { closeDlg(); applySelected(); history.pushState(null, "", "#organize"); });
+    document.getElementById("scrim").addEventListener("click", function () { document.getElementById("dlg-cancel").click(); });
     document.getElementById("btn-skip-rest").addEventListener("click", function () {
       items.forEach(function (it) { if (it.state === "pending") it.state = "skipped"; });
       renderOrg(); announce("Remaining suggestions skipped. No files were deleted.");

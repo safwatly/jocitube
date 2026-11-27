@@ -45,7 +45,7 @@
     .bar-title { font: 600 16px/24px var(--font); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; z-index: 1; }
     .screen { display: none; position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding-bottom: 114px; overflow: hidden; }
     .screen.active { display: flex; flex-direction: column; }
-    .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+    .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; padding-bottom: 24px; }
     .icon-btn { width: 48px; height: 48px; flex: 0 0 48px; border: 0; background: transparent; color: inherit; border-radius: var(--radius-full); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
     .icon-btn svg, .text-btn svg, .filled-btn svg { fill: currentColor; display: block; }
     .filled-btn svg.brush-btn, .saved svg.brush-flick { display: none; }
@@ -63,7 +63,8 @@
     html.theme-joc .fab { box-shadow: 0 6px 16px rgba(184,50,31,0.4); }
     .section-label { padding: 16px 16px 8px; font: 500 14px/20px var(--font); color: var(--on-surface-variant); }
     .hint { padding: 0 16px 12px; font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
-    .list { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; }
+    .list { padding: 8px 16px 32px; display: flex; flex-direction: column; gap: 8px; }
+    #card-list .row { min-height: 56px; padding: 6px 8px; }
     .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 72px; padding: 8px; background: var(--surface-container); border-radius: var(--radius-md); border: 0; width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
     html.theme-joc .row, html.theme-joc .group, html.theme-joc .card-info, html.theme-joc .preview, html.theme-joc .dialog {
       box-shadow: inset 0 1px 0 rgba(142,138,134,0.22), 0 0 0 1px rgba(142,138,134,0.4);
@@ -108,7 +109,7 @@
     .card-info { margin: 8px 16px; padding: 12px 16px; background: var(--surface-container); border-radius: var(--radius-md); }
     .bar { height: 4px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; margin: 8px 0; }
     .bar > span { display: block; height: 100%; background: var(--primary); }
-    .actions { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .actions { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; }
     .actions.row2 { flex-direction: row; }
     .actions.row2 .tonal-btn, .actions.row2 .filled-btn { flex: 1; width: auto; }
     .actions .filled-btn, .actions .tonal-btn { width: 100%; }
@@ -131,6 +132,15 @@
     .dialog p { font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
     .dialog input { width: 100%; height: 48px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--bg); color: var(--on-surface); font: 400 16px/24px var(--font); }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+    #dlg-cancel { color: var(--on-surface-variant); }
+    #dlg-ok { color: var(--primary); }
+    html.theme-joc #dlg-ok { color: var(--flame); }
+    .profile { position: relative; padding-right: 92px; }
+    .sel-mark { display: none; position: absolute; right: 12px; top: 12px; font: 500 12px/16px var(--font); color: var(--primary); }
+    html.theme-joc .sel-mark { color: var(--flame); }
+    .profile[aria-checked="true"] .sel-mark { display: block; }
+    .home-search { margin: 12px 16px 8px; height: 48px; width: calc(100% - 32px); padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--surface-container-high); color: var(--on-surface); font: 400 16px/24px var(--font); }
+    .section-label { padding: 12px 16px 4px; font: 500 14px/20px var(--font); color: var(--on-surface-variant); }
     .profile { border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent); border-radius: var(--radius-md); padding: 12px; margin-bottom: 8px; cursor: pointer; background: var(--bg); width: 100%; text-align: left; color: inherit; font: inherit; }
     .profile[aria-checked="true"] { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
     .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -213,8 +223,8 @@
     <div id="screen-home" class="screen">
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
-        <p class="hint" style="padding-top:16px">Library tools for playlists and copying to a memory card. The in-app browser and download sheet are in the v2 mockup.</p>
-        <div class="home-links">
+        <input class="home-search" type="search" placeholder="Search or paste a link" aria-label="Search or paste a link">
+        <div class="home-links" style="padding-top:8px">
           <button type="button" class="row" data-go="playlists"><div class="thumb t4"></div><div class="meta"><div class="title">Playlists</div><div class="sub">Create, reorder, numbered prefixes</div></div></button>
           <button type="button" class="row" data-go="sdcard"><div class="thumb t2"></div><div class="meta"><div class="title">SD card</div><div class="sub">Free space, organize, copy to the radio</div></div></button>
           <button type="button" class="row" data-go="compat"><div class="thumb t6"></div><div class="meta"><div class="title">Player check</div><div class="sub">Low-end MP3 and JOC H798</div></div></button>
@@ -500,22 +510,24 @@
       <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
       <div class="screen-body">
         <div class="section-label">Theme</div>
-        <p class="hint">Default keeps the current look. JOC Radio is a dark extra theme (JOC Ember). Palette from a written description, not a photo of the radio. Pending Bety review.</p>
-        <div style="padding:0 16px 8px">
+        <p class="hint">Default is the usual light look. JOC Radio is a dark look with a speaker-grille header.</p>
+        <div style="padding:0 16px 4px">
           <button type="button" class="profile" id="theme-default" aria-checked="true">
             <div class="title">Default</div>
-            <div class="sub">Current coral light look, #C43F36.</div>
+            <div class="sub">The usual light look.</div>
+            <span class="sel-mark">Selected</span>
           </button>
           <button type="button" class="profile" id="theme-joc" aria-checked="false">
             <div class="title">JOC Radio</div>
-            <div class="sub">Dark grille, cream type, ember strokes. Buttons #B8321F with white labels.</div>
+            <div class="sub">Dark grille, cream type, and ember strokes.</div>
+            <span class="sel-mark">Selected</span>
           </button>
         </div>
         <div class="section-label">Default player profile</div>
-        <p class="hint">Used when you copy a playlist to a card. You can still change it on the check screen.</p>
-        <div style="padding:0 16px 8px">
-          <button type="button" class="profile" data-prof="generic"><div class="title">Generic low-end MP3</div><div class="sub">Conservative defaults for small file players.</div></button>
-          <button type="button" class="profile" data-prof="joc"><div class="title">JOC H798 / H798BT</div><div class="sub">MP3 on TF or USB. 16 GB card size is from a retailer listing, not the manual.</div></button>
+        <p class="hint">Used when you copy a playlist to a card.</p>
+        <div style="padding:0 16px 4px">
+          <button type="button" class="profile" data-prof="generic"><div class="title">Generic low-end MP3</div><div class="sub">Conservative defaults for small file players.</div><span class="sel-mark">Selected</span></button>
+          <button type="button" class="profile" data-prof="joc"><div class="title">JOC H798 / H798BT</div><div class="sub">MP3 on TF or USB. 16 GB card size is from a retailer listing, not the manual.</div><span class="sel-mark">Selected</span></button>
         </div>
         <div class="section-label">Between devices</div>
         <div class="actions" style="padding-top:0">
@@ -675,6 +687,12 @@
       var j = document.getElementById("theme-joc");
       if (d) d.setAttribute("aria-checked", theme === "default" ? "true" : "false");
       if (j) j.setAttribute("aria-checked", theme === "joc" ? "true" : "false");
+      renderSettings();
+    }
+    function renderSettings() {
+      document.querySelectorAll("#screen-settings [data-prof]").forEach(function (b) {
+        b.setAttribute("aria-checked", b.getAttribute("data-prof") === profile ? "true" : "false");
+      });
     }
 
     function renderPlaylists() {
@@ -876,7 +894,7 @@
         ok.textContent = "OK";
       } else if (mode === "cleanup") {
         document.getElementById("dlg-title").textContent = "Delete these files?";
-        document.getElementById("dlg-body").textContent = "Preview: Late Night Jazz Mix.mp3 (duplicate) and Interview-clip.mp3 (not in any playlist). This cannot be undone in the mock. Nothing was deleted yet.";
+        document.getElementById("dlg-body").textContent = "Delete Late Night Jazz Mix.mp3 (duplicate) and Interview-clip.mp3 (not in any playlist) from the card? This cannot be undone.";
         ok.textContent = "Delete selected";
         ok.style.color = "var(--error)";
       } else if (mode === "move") {
@@ -891,6 +909,15 @@
         document.getElementById("dlg-title").textContent = "Saved";
         document.getElementById("dlg-body").textContent = "Example file saved to /Download/jocitube-library-v3.json.";
         ok.textContent = "OK";
+      } else if (mode === "import-merge") {
+        document.getElementById("dlg-title").textContent = "StarGurus already exists";
+        document.getElementById("dlg-body").textContent = "This phone has 6 tracks in StarGurus. The file has 4. Merge will keep the list on this phone, add lists and projects that are only in the file, and list Guest-lecture-cairo.mp3 as missing. Nothing will be downloaded.";
+        ok.textContent = "Merge";
+      } else if (mode === "import-replace") {
+        document.getElementById("dlg-title").textContent = "Replace this phone’s library?";
+        document.getElementById("dlg-body").textContent = "Playlists and projects on this phone will be overwritten by the file. Downloads already on the phone stay. This cannot be undone.";
+        ok.textContent = "Replace library";
+        ok.style.color = "var(--error)";
       }
       document.getElementById("dlg").classList.add("show");
       document.getElementById("dlg").hidden = false;
@@ -919,11 +946,11 @@
         compat: "screen-compat", copy: "screen-copy", settings: "screen-settings",
         delete: "screen-playlists", create: "screen-playlists", rename: "screen-playlist",
         conflict: "screen-copy", eject: "screen-copy",
-        export: "screen-export", share: "screen-export", import: "screen-import",
+        export: "screen-export", share: "screen-export", import: "screen-import", "import-merge": "screen-import", "import-replace": "screen-import",
         cleanup: "screen-cleanup", cardfiles: "screen-cardfiles", move: "screen-cardfiles", fixorder: "screen-cardfiles"
       };
       document.getElementById(map[name] || "screen-home").classList.add("active");
-      var tab = (name === "downloads") ? "downloads" : (name === "files" || name === "add") ? "files" : (name === "settings" || name === "export" || name === "share" || name === "import") ? "settings" : (name === "home") ? "home" : "playlists";
+      var tab = (name === "downloads") ? "downloads" : (name === "files" || name === "add") ? "files" : (name === "settings" || name === "export" || name === "share" || name === "import" || name === "import-merge" || name === "import-replace") ? "settings" : (name === "home") ? "home" : "playlists";
       document.querySelectorAll(".nav-btn").forEach(function (b) {
         var on = b.getAttribute("data-nav") === tab;
         b.classList.toggle("active", on);
@@ -947,6 +974,16 @@
       if (name === "files") renderFiles();
       if (name === "compat") renderIssues();
       if (name === "export" || name === "share") renderExport();
+      if (name === "import-replace") importMode = "replace";
+      if (name === "import-merge") importMode = "merge";
+      if (name === "import" || name === "import-merge" || name === "import-replace") {
+        document.getElementById("imp-merge").setAttribute("aria-selected", importMode === "merge" ? "true" : "false");
+        document.getElementById("imp-replace").setAttribute("aria-selected", importMode === "replace" ? "true" : "false");
+        document.getElementById("imp-help").textContent = importMode === "replace"
+          ? "Replace overwrites lists and projects on this phone with the file. Missing files are still only flagged."
+          : "Merge keeps both and asks on name clashes. Missing files are listed, not downloaded.";
+      }
+      if (name === "settings" || name === "home") renderSettings();
       if (name === "cleanup") renderCleanup();
       if (name === "cardfiles" || name === "move" || name === "fixorder") renderCardFiles();
       if (name === "copy" || name === "eject" || name === "conflict") {
@@ -971,6 +1008,8 @@
       if (name === "eject") openDlg("eject");
       if (name === "move") openDlg("move");
       if (name === "fixorder") openDlg("fixorder");
+      if (name === "import-merge") openDlg("import-merge");
+      if (name === "import-replace") openDlg("import-replace");
       if (name === "share") {
         document.getElementById("share-sheet").classList.add("show");
         document.getElementById("share-sheet").hidden = false;
@@ -1041,8 +1080,7 @@
     document.getElementById("theme-joc").addEventListener("click", function () { theme = "joc"; applyTheme(); announce("JOC Radio theme"); });
     document.getElementById("btn-save-json").addEventListener("click", function () { openDlg("saved"); });
     document.getElementById("btn-import").addEventListener("click", function () {
-      announce(importMode === "replace" ? "Library replaced from file (example)" : "Library merged. StarGurus was kept and the clash was listed. Missing file noted.");
-      go("playlists");
+      go(importMode === "replace" ? "import-replace" : "import-merge");
     });
     document.getElementById("imp-merge").addEventListener("click", function () {
       importMode = "merge";
@@ -1074,6 +1112,7 @@
       else if (dlgMode === "eject") { closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute(); }
       else if (dlgMode === "cleanup") { closeDlg(); history.pushState(null, "", "#cleanup"); }
       else if (dlgMode === "move" || dlgMode === "fixorder") { closeDlg(); history.pushState(null, "", "#cardfiles"); applyRoute(); }
+      else if (dlgMode === "import-merge" || dlgMode === "import-replace") { closeDlg(); history.pushState(null, "", "#import"); }
       else if (dlgMode === "saved") { closeDlg(); }
       else { closeDlg(); history.pushState(null, "", dlgMode === "rename" ? "#playlist" : "#playlists"); applyRoute(); }
     });
@@ -1094,8 +1133,14 @@
         announce("Overwrite chosen (example)"); closeDlg(); history.pushState(null, "", "#copy");
       } else if (dlgMode === "eject") {
         announce("Safe eject acknowledged"); closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute();
+      } else if (dlgMode === "import-merge") {
+        announce("Library merged. StarGurus was kept and the clash was listed. Missing file noted.");
+        closeDlg(); history.pushState(null, "", "#playlists"); applyRoute();
+      } else if (dlgMode === "import-replace") {
+        announce("Library replaced from the file. Downloads on this phone were left in place.");
+        closeDlg(); history.pushState(null, "", "#playlists"); applyRoute();
       } else if (dlgMode === "cleanup") {
-        announce("Selected files removed from the card (example). Nothing was auto-deleted.");
+        announce("Selected files removed from the card. This cannot be undone.");
         closeDlg(); history.pushState(null, "", "#sdcard"); applyRoute();
       } else if (dlgMode === "move") {
         cardFiles[5].folder = "Quran-mornings";
