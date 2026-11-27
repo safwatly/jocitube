@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JociTube</title>
+  <style>
+    :root {
+      --primary: #C43F36; --on-primary: #FFFFFF;
+      --primary-container: #FFDAD4; --on-primary-container: #3B0A06;
+      --bg: #FFF8F6; --surface: #FFF8F6; --surface-container: #F7F2F0; --surface-container-high: #F0EAE8;
+      --on-surface: #1C1B1B; --on-surface-variant: #534341; --outline: #806662;
+      --error: #BA1A1A; --success: #1B7F4E; --warn: #8A5A00;
+      --scrim: rgba(28,27,27,0.45); --header: #C43F36; --on-header: #FFFFFF;
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 999px;
+      --font: Roboto, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: var(--font); background: #C8C2BE; color: var(--on-surface); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .desktop-note { font: 400 13px/18px var(--font); color: #534341; text-align: center; max-width: 390px; }
+    .phone { width: 390px; height: 844px; background: var(--bg); position: relative; overflow: hidden; box-shadow: 0 16px 48px rgba(28,27,27,0.28); }
+    html.capture body { background: #000; display: block; min-height: 0; }
+    html.capture .desktop-note { display: none; }
+    html.capture .phone { box-shadow: none; margin: 0; }
+    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 4; height: 48px; padding: 0 24px 10px 28px; display: flex; align-items: flex-end; justify-content: space-between; background: var(--header); color: var(--on-header); }
+    .status-time { font: 500 14px/16px var(--font); }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+    .status-icons svg { fill: currentColor; display: block; }
+    .app-bar { background: var(--header); color: var(--on-header); padding: 0 4px 12px 4px; min-height: 48px; display: flex; align-items: center; }
+    .wordmark { font: 600 22px/28px var(--font); padding: 0 12px; }
+    .wordmark span { font-weight: 500; opacity: 0.92; }
+    .bar-title { font: 600 16px/24px var(--font); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .screen { display: none; position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding-bottom: 114px; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; }
+    .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; }
+    .icon-btn { width: 48px; height: 48px; flex: 0 0 48px; border: 0; background: transparent; color: inherit; border-radius: var(--radius-full); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn svg, .filled-btn svg { fill: currentColor; display: block; }
+    .icon-btn:focus-visible, .text-btn:focus-visible, .filled-btn:focus-visible, .tonal-btn:focus-visible, .switch:focus-visible, .nav-btn:focus-visible, .row:focus-visible, .choice:focus-visible, .search-q:focus-visible, .field:focus-visible {
+      outline: 2px solid var(--primary); outline-offset: 2px;
+    }
+    .text-btn { min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: var(--primary); font: 500 14px/20px var(--font); border-radius: var(--radius-sm); cursor: pointer; }
+    .filled-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); font: 500 14px/20px var(--font); cursor: pointer; }
+    .tonal-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary-container); color: var(--on-primary-container); font: 500 14px/20px var(--font); cursor: pointer; }
+    .section-label { padding: 16px 16px 8px; font: 500 14px/20px var(--font); color: var(--on-surface-variant); }
+    .hint { padding: 0 16px 12px; font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
+    .list { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 72px; padding: 8px 12px; background: var(--surface-container); border-radius: var(--radius-md); border: 0; width: 100%; text-align: left; color: inherit; font: inherit; }
+    .row .meta { min-width: 0; }
+    .title { font: 500 16px/24px var(--font); letter-spacing: 0.15px; }
+    .title.wrap, .sub.wrap, .why { white-space: normal; }
+    .sub { font: 400 14px/20px var(--font); color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .why { font: 400 13px/18px var(--font); color: var(--on-surface-variant); margin-top: 2px; }
+    .thumb { width: 56px; height: 56px; border-radius: var(--radius-sm); background: linear-gradient(135deg,#C4A56A,#7A5A28); }
+    .thumb.t2 { background: linear-gradient(135deg,#8FA38A,#3F6B52); }
+    .thumb.t4 { background: linear-gradient(135deg,#C4A56A,#7A5A28); }
+    .thumb.t5 { background: linear-gradient(135deg,#A78A9A,#5A3C4C); }
+    .thumb.t6 { background: linear-gradient(135deg,#C98980,#8E4A43); }
+    .switch { width: 52px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; }
+    .switch-track { width: 52px; height: 32px; border-radius: var(--radius-full); background: var(--surface-container-high); border: 2px solid var(--outline); position: relative; display: block; }
+    .switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--outline); }
+    .switch[aria-checked="true"] .switch-track { background: var(--primary); border-color: var(--primary); }
+    .switch[aria-checked="true"] .switch-track::after { left: 22px; background: var(--on-primary); }
+    .s-row { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 72px; padding: 12px 8px 12px 16px; gap: 8px; }
+    .group { background: var(--surface-container); border-radius: var(--radius-md); margin: 0 16px 12px; overflow: hidden; }
+    .note { margin: 0 16px 12px; padding: 12px 16px; background: var(--primary-container); color: var(--on-primary-container); border-radius: var(--radius-md); font: 400 14px/20px var(--font); }
+    .actions { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .actions .filled-btn, .actions .tonal-btn { width: 100%; }
+    .actions.row2 { flex-direction: row; }
+    .actions.row2 .filled-btn, .actions.row2 .tonal-btn, .actions.row2 .text-btn { flex: 1; width: auto; }
+    .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 114px; padding: 0 4px 34px; background: var(--surface-container); display: flex; align-items: stretch; border-top: 1px solid color-mix(in srgb, var(--outline) 30%, transparent); z-index: 4; }
+    .nav-btn { flex: 1; border: 0; background: transparent; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 12px/16px var(--font); letter-spacing: 0.5px; cursor: pointer; min-height: 80px; }
+    .nav-btn svg { fill: currentColor; }
+    .nav-btn.active { color: var(--primary); }
+    .home-indicator { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 108px; height: 4px; border-radius: 2px; background: var(--on-surface); opacity: 0.35; pointer-events: none; }
+    .choice { flex: 1; height: 48px; border: 1px solid var(--outline); background: transparent; color: var(--on-surface); border-radius: var(--radius-full); font: 500 14px/20px var(--font); cursor: pointer; }
+    .choice[aria-selected="true"] { background: var(--primary-container); color: var(--on-primary-container); border-color: transparent; }
+    .scheme { display: flex; gap: 8px; padding: 0 16px 12px; }
+    .field, .search-q { width: calc(100% - 32px); margin: 0 16px 8px; height: 48px; padding: 0 12px; border: 1px solid var(--outline); border-radius: var(--radius-sm); background: var(--bg); color: var(--on-surface); font: 400 16px/24px var(--font); }
+    .search-q { height: auto; min-height: 48px; padding: 12px; resize: none; }
+    .chip { display: inline-block; margin: 0 4px 4px 0; padding: 4px 8px; border-radius: var(--radius-full); background: var(--primary-container); color: var(--on-primary-container); font: 500 12px/16px var(--font); }
+    .query-box { margin: 0 16px 12px; padding: 12px 16px; background: var(--surface-container); border-radius: var(--radius-md); font: 400 13px/18px ui-monospace, monospace; overflow-wrap: anywhere; }
+    .diff-before { font: 400 13px/18px var(--font); color: var(--on-surface-variant); text-decoration: line-through; overflow-wrap: anywhere; }
+    .diff-after { font: 500 13px/18px var(--font); color: var(--on-surface); overflow-wrap: anywhere; }
+    .flag { font: 500 12px/16px var(--font); color: var(--warn); }
+    .ok { color: var(--success); }
+    .skipped { opacity: 0.55; }
+    .undo { margin: 8px 16px 0; padding: 8px 12px; background: var(--surface-container-high); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 14px/20px var(--font); }
+    .undo[hidden] { display: none !important; }
+    .check { width: 22px; height: 22px; border-radius: 4px; border: 2px solid var(--outline); display: inline-block; position: relative; flex: 0 0 22px; margin: 0 8px; }
+    .row[aria-checked="true"] .check { background: var(--primary); border-color: var(--primary); }
+    .row[aria-checked="true"] .check::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 12px; border: 2px solid var(--on-primary); border-top: 0; border-left: 0; transform: rotate(45deg); }
+    .scrim { display: none; position: absolute; inset: 0; background: var(--scrim); z-index: 5; }
+    .scrim.show { display: block; }
+    .dialog { display: none; position: absolute; left: 24px; right: 24px; top: 28%; background: var(--surface-container); border-radius: var(--radius-lg); z-index: 7; padding: 20px 16px 12px; box-shadow: 0 16px 40px rgba(28,27,27,0.28); }
+    .dialog.show { display: block; }
+    .dialog h2 { font: 600 16px/24px var(--font); margin-bottom: 8px; }
+    .dialog p { font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+    #dlg-cancel { color: var(--on-surface-variant); }
+    #dlg-ok { color: var(--primary); }
+    html.ai-off #ai-config { display: none; }
+    .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .off-gate { margin: 16px; padding: 16px; background: var(--surface-container); border-radius: var(--radius-md); }
+    html.ai-off .needs-ai { display: none; }
+    html.ai-on .off-gate { display: none; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <p class="desktop-note">JociTube v4 mockup — optional AI search and SD organize. 390×844. v1–v3 files are unchanged.</p>
+  <div class="phone" id="phone">
+    <div class="status">
+      <div class="status-time" id="clock">13:15</div>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 5c-4.5 0-8.3 2.1-10.7 5.4l1.5 1.5C5 9.2 8.3 7.4 12 7.4s7 1.8 9.2 4.5l1.5-1.5C20.3 7.1 16.5 5 12 5zm0 10.6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 17h3V7H2v10zm5 4h3V3H7v18zm5-8h3V7h-3v6zm5 4h3V7h-3v10z"/></svg>
+        <svg width="22" height="16" viewBox="0 0 24 16"><path d="M1 4h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H1a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm19 3h2v6h-2V7zM2 6v8h16V6H2z"/></svg>
+      </div>
+    </div>
+
+    <div id="screen-home" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <p class="hint" style="padding-top:16px">v4 slice: optional AI search and card organize. Playlists, SD copy and the JOC Radio theme stay in the v3 mockup.</p>
+        <div class="list">
+          <button type="button" class="row" data-go="search" style="cursor:pointer"><div class="thumb t4"></div><div class="meta"><div class="title">AI search</div><div class="sub">Natural language, then ranked results</div></div></button>
+          <button type="button" class="row" data-go="organize" style="cursor:pointer"><div class="thumb t2"></div><div class="meta"><div class="title">AI organize on the card</div><div class="sub">Folders, prefixes, Arabic names</div></div></button>
+          <button type="button" class="row" data-go="settings" style="cursor:pointer"><div class="thumb t6"></div><div class="meta"><div class="title">AI settings</div><div class="sub">Off by default · your key or a local model</div></div></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <div class="section-label">Assistant</div>
+        <div class="group">
+          <div class="s-row">
+            <div>
+              <div class="title">Use AI features</div>
+              <div class="sub wrap">Off by default. Search and organize stay local until you turn this on.</div>
+            </div>
+            <button class="switch" id="ai-switch" type="button" role="switch" aria-checked="false" aria-label="Use AI features"><span class="switch-track"></span></button>
+          </div>
+        </div>
+        <div class="note">Privacy: only titles, filenames and your typed query can leave this phone. Audio and video never leave the device. Nothing is sent while AI is off.</div>
+        <p class="hint" id="ai-config-hint">Turn on AI features to choose your API or a local model.</p>
+        <div id="ai-config">
+          <div class="section-label">Where it runs</div>
+          <div class="scheme" role="radiogroup" aria-label="AI backend">
+            <button type="button" class="choice" id="be-openai" aria-selected="true">Your API</button>
+            <button type="button" class="choice" id="be-ollama" aria-selected="false">Local model</button>
+          </div>
+          <p class="hint" id="be-help">OpenAI-compatible endpoint. You paste your own key. JociTube does not ship a shared key.</p>
+          <label class="hint" for="endpoint">Endpoint</label>
+          <input class="field" id="endpoint" type="text" value="https://api.example-compatible.invalid/v1" autocomplete="off" spellcheck="false">
+          <label class="hint" for="apikey" id="key-label">API key</label>
+          <input class="field" id="apikey" type="password" value="sk-example-not-real" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-search" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="home" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">AI search</div>
+      </div>
+      <div class="screen-body">
+        <div class="off-gate">
+          <div class="title wrap">AI is off</div>
+          <p class="sub wrap" style="margin:8px 0 12px">Turn it on in Settings to turn a plain request into a yt-dlp search. Nothing is sent while it is off.</p>
+          <button type="button" class="filled-btn" data-go="settings" style="width:100%">Open Settings</button>
+        </div>
+        <div class="needs-ai">
+          <p class="hint" style="padding-top:16px">Describe what you want. JociTube turns it into a search query and filters, then ranks the results.</p>
+          <div style="padding:0 16px 8px"><span class="chip" id="via-chip">Via your API</span></div>
+          <textarea class="search-q" id="nl-query" rows="2">quiet Quran recitations under 10 min</textarea>
+          <div class="actions" style="padding-top:0"><button type="button" class="filled-btn" id="btn-search">Search</button></div>
+          <div id="search-out">
+            <div class="section-label">Turned into</div>
+            <div class="query-box" id="ytdlp-q">ytsearch10:Quran recitation quiet short<br>filters: duration &lt; 10:00 · audio</div>
+            <div style="padding:0 16px 8px">
+              <span class="chip">under 10 min</span>
+              <span class="chip">recitation</span>
+              <span class="chip">audio first</span>
+            </div>
+            <div class="section-label">Ranked results (example)</div>
+            <div class="list" id="search-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-organize" class="screen">
+      <div class="app-bar">
+        <button type="button" class="icon-btn" data-go="home" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+        <div class="bar-title">AI organize</div>
+      </div>
+      <div class="screen-body">
+        <div class="off-gate">
+          <div class="title wrap">AI is off</div>
+          <p class="sub wrap" style="margin:8px 0 12px">Turn it on in Settings to suggest folders and names for the card. Files are not changed until you apply a preview.</p>
+          <button type="button" class="filled-btn" data-go="settings" style="width:100%">Open Settings</button>
+        </div>
+        <div class="needs-ai">
+          <p class="hint" style="padding-top:16px">Suggestions for this card (example). Tick the rows to include, then confirm before any names are written. Nothing is auto-deleted. Arabic names are offered in Latin so a JOC radio can show them.</p>
+          <div class="note">Folders: /JociTube/Quran-mornings/ and /JociTube/StarGurus/. Prefix scheme 01-.</div>
+          <div id="undo-bar" class="undo" hidden>
+            <span id="undo-msg">3 changes applied</span>
+            <button type="button" class="text-btn" id="btn-undo">Undo</button>
+          </div>
+          <div class="list" id="org-list"></div>
+          <div class="actions row2">
+            <button type="button" class="tonal-btn" id="btn-skip-rest">Skip remaining</button>
+            <button type="button" class="filled-btn" id="btn-apply-sel">Apply selected</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-nav="home" aria-label="Home" aria-current="page">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Home
+      </button>
+      <button class="nav-btn" data-nav="search" aria-label="AI search">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0C7 14 5 12 5 9.5S7 5 9.5 5 14 7 14 9.5 12 14 9.5 14z"/></svg>Search
+      </button>
+      <button class="nav-btn" data-nav="organize" aria-label="Organize">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M10 4H2v16h20V6H12l-2-2z"/></svg>Organize
+      </button>
+      <button class="nav-btn" data-nav="settings" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.1 12.9a7.4 7.4 0 0 0 0-1.8l2-1.6-2-3.4-2.5.5a7 7 0 0 0-1.5-.9L14.6 3h-5.2L8.9 5.7a7 7 0 0 0-1.5.9l-2.5-.5-2 3.4 2 1.6a7.4 7.4 0 0 0 0 1.8l-2 1.6 2 3.4 2.5-.5a7 7 0 0 0 1.5.9L9.4 21h5.2l.5-2.7a7 7 0 0 0 1.5-.9l2.5.5 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Settings
+      </button>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </nav>
+        <div class="scrim" id="scrim" hidden></div>
+    <div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" hidden>
+      <h2 id="dlg-title">Rename these files?</h2>
+      <p id="dlg-body">Rename 3 files on the card as shown? You can undo afterwards. Nothing will be deleted.</p>
+      <div class="dialog-actions">
+        <button type="button" class="text-btn" id="dlg-cancel">Cancel</button>
+        <button type="button" class="text-btn" id="dlg-ok">Rename files</button>
+      </div>
+    </div>
+    <div class="live" id="live" aria-live="polite"></div>
+  </div>
+  <script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var capture = params.has("capture");
+    if (capture) document.documentElement.classList.add("capture");
+    var clock = document.getElementById("clock");
+    function tick() {
+      if (capture) { clock.textContent = "13:15"; return; }
+      clock.textContent = new Date().toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Toronto" });
+    }
+    tick();
+    if (!capture) setInterval(tick, 10000);
+
+    var aiOn = params.get("ai") === "on";
+    var backend = "openai";
+    var results = [
+      { title: "Example: Short Quran recitation — Al-Fatiha", sub: "8:12 · YouTube", why: "Why: under 10 minutes, recitation, calm delivery.", thumb: "t4" },
+      { title: "Example: Quiet morning recitation set", sub: "9:40 · YouTube", why: "Why: short, listed as quiet, matches “Quran recitation”.", thumb: "t2" },
+      { title: "Example: Surat al-Ikhlas and short duas", sub: "6:05 · YouTube", why: "Why: well under the 10 minute cap, audio-first.", thumb: "t5" }
+    ];
+    var items = [
+      { id: "a", before: "سورة البقرة.mp3", after: "Quran-mornings/01-Surat-al-Baqara.mp3", why: "Arabic to Latin, folder Quran-mornings, prefix 01-", sel: true, state: "pending" },
+      { id: "b", before: "Late Night Jazz Mix.mp3", after: "StarGurus/01-Late-Night-Jazz-Mix.mp3", why: "Group with StarGurus and number for filename sort.", sel: true, state: "pending" },
+      { id: "c", before: "Rain sounds for sleep.mp3", after: "StarGurus/02-Rain-sounds-for-sleep.mp3", why: "Same playlist group, next prefix.", sel: true, state: "pending" },
+      { id: "d", before: "Interview-clip.mp3", after: "keep in place", why: "Not in a playlist — suggested skip, not delete.", sel: false, state: "pending" }
+    ];
+    var lastApplied = [];
+
+    function announce(m) { document.getElementById("live").textContent = m; }
+    function applyAi() {
+      document.documentElement.classList.toggle("ai-on", aiOn);
+      document.documentElement.classList.toggle("ai-off", !aiOn);
+      document.getElementById("ai-switch").setAttribute("aria-checked", aiOn ? "true" : "false");
+      document.getElementById("ai-config").hidden = !aiOn;
+      document.getElementById("ai-config-hint").hidden = aiOn;
+      document.querySelectorAll("#ai-config input, #ai-config .choice").forEach(function (el) {
+        el.disabled = !aiOn;
+      });
+      syncVia();
+    }
+    function syncVia() {
+      var chip = document.getElementById("via-chip");
+      if (chip) chip.textContent = backend === "ollama" ? "On this phone" : "Via your API";
+    }
+    function setBackend(name) {
+      backend = name;
+      document.getElementById("be-openai").setAttribute("aria-selected", name === "openai" ? "true" : "false");
+      document.getElementById("be-ollama").setAttribute("aria-selected", name === "ollama" ? "true" : "false");
+      if (name === "ollama") {
+        document.getElementById("be-help").textContent = "Local model, for example Ollama on this network. The key field is unused. Titles and names stay on the machine that runs the model.";
+        document.getElementById("endpoint").value = "http://127.0.0.1:11434/v1";
+        document.getElementById("key-label").textContent = "API key (not needed)";
+      } else {
+        document.getElementById("be-help").textContent = "OpenAI-compatible endpoint. You paste your own key. JociTube does not ship a shared key.";
+        document.getElementById("endpoint").value = "https://api.example-compatible.invalid/v1";
+        document.getElementById("key-label").textContent = "API key";
+      }
+      syncVia();
+    }
+    function renderSearch() {
+      document.getElementById("search-list").innerHTML = results.map(function (r) {
+        return '<div class="row"><div class="thumb ' + r.thumb + '"></div><div class="meta"><div class="title wrap">' + r.title + '</div><div class="sub">' + r.sub + '</div><div class="why">' + r.why + "</div></div></div>";
+      }).join("");
+    }
+    function renderOrg() {
+      document.getElementById("org-list").innerHTML = items.map(function (it) {
+        var st = it.state === "applied" ? '<div class="flag ok">Applied</div>' : it.state === "skipped" ? '<div class="flag">Skipped</div>' : (it.sel ? '<div class="flag ok">Selected</div>' : '<div class="flag">Skip</div>');
+        var cls = (it.state === "skipped" || (it.state === "pending" && !it.sel)) ? "row skipped" : "row";
+        var box = it.state === "pending" ? '<span class="check"></span>' : "<span></span>";
+        return '<button type="button" class="' + cls + '" role="checkbox" aria-checked="' + (it.sel && it.state === "pending" ? "true" : "false") + '" data-tog="' + it.id + '" ' + (it.state === "pending" ? "" : "disabled") + '>' + box + '<div class="meta">' + st + '<div class="diff-before">' + it.before + '</div><div class="diff-after">' + it.after + '</div><div class="why">' + it.why + "</div></div></button>";
+      }).join("");
+      var bar = document.getElementById("undo-bar");
+      if (lastApplied.length) { bar.hidden = false; document.getElementById("undo-msg").textContent = lastApplied.length + " changes applied"; }
+      else bar.hidden = true;
+    }
+    function openDlg() {
+      var n = items.filter(function (it) { return it.state === "pending" && it.sel; }).length;
+      document.getElementById("dlg-title").textContent = "Rename these files?";
+      document.getElementById("dlg-body").textContent = "Rename " + n + " file" + (n === 1 ? "" : "s") + " on the card as shown? You can undo afterwards. Nothing will be deleted.";
+      document.getElementById("dlg").classList.add("show");
+      document.getElementById("dlg").hidden = false;
+      document.getElementById("scrim").classList.add("show");
+      document.getElementById("scrim").hidden = false;
+    }
+    function closeDlg() {
+      document.getElementById("dlg").classList.remove("show");
+      document.getElementById("dlg").hidden = true;
+      document.getElementById("scrim").classList.remove("show");
+      document.getElementById("scrim").hidden = true;
+    }
+    function applySelected() {
+      lastApplied = [];
+      items.forEach(function (it) {
+        if (it.state === "pending" && it.sel) { it.state = "applied"; lastApplied.push(it.id); }
+      });
+      renderOrg(); announce("Applied selected suggestions. Undo is available.");
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      var map = { home: "screen-home", settings: "screen-settings", search: "screen-search", organize: "screen-organize" };
+      document.getElementById(map[name] || "screen-home").classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        var on = b.getAttribute("data-nav") === name;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+    }
+    function go(name) {
+      if (location.hash !== "#" + name) history.pushState(null, "", "#" + name);
+      applyRoute();
+    }
+    function applyRoute() {
+      var name = (location.hash || "#home").replace(/^#/, "").split("?")[0] || "home";
+      closeDlg();
+      if (name === "search") renderSearch();
+      if (name === "organize" || name === "organize-confirm") renderOrg();
+      showScreen(name === "organize-confirm" ? "organize" : name);
+      if (name === "organize-confirm") openDlg();
+    }
+
+    document.getElementById("phone").addEventListener("click", function (e) {
+      var nav = e.target.closest(".nav-btn");
+      if (nav) { go(nav.getAttribute("data-nav")); return; }
+      var g = e.target.closest("[data-go]");
+      if (g) { go(g.getAttribute("data-go")); return; }
+      var tog = e.target.closest("[data-tog]");
+      if (tog) {
+        var id = tog.getAttribute("data-tog");
+        items.forEach(function (it) { if (it.id === id && it.state === "pending") it.sel = !it.sel; });
+        renderOrg();
+      }
+    });
+    document.getElementById("ai-switch").addEventListener("click", function () {
+      aiOn = !aiOn; applyAi();
+      announce(aiOn ? "AI features on. Titles and names may leave the phone." : "AI features off. Nothing is sent.");
+    });
+    document.getElementById("be-openai").addEventListener("click", function () { setBackend("openai"); });
+    document.getElementById("be-ollama").addEventListener("click", function () { setBackend("ollama"); });
+    document.getElementById("btn-search").addEventListener("click", function () { renderSearch(); announce("Search ranked (example)"); });
+    document.getElementById("btn-apply-sel").addEventListener("click", function () { go("organize-confirm"); });
+    document.getElementById("dlg-cancel").addEventListener("click", function () { closeDlg(); history.pushState(null, "", "#organize"); });
+    document.getElementById("dlg-ok").addEventListener("click", function () { closeDlg(); applySelected(); history.pushState(null, "", "#organize"); });
+    document.getElementById("scrim").addEventListener("click", function () { document.getElementById("dlg-cancel").click(); });
+    document.getElementById("btn-skip-rest").addEventListener("click", function () {
+      items.forEach(function (it) { if (it.state === "pending") it.state = "skipped"; });
+      renderOrg(); announce("Remaining suggestions skipped. No files were deleted.");
+    });
+    document.getElementById("btn-undo").addEventListener("click", function () {
+      items.forEach(function (it) { if (lastApplied.indexOf(it.id) !== -1) { it.state = "pending"; it.sel = true; } });
+      lastApplied = [];
+      renderOrg(); announce("Undo complete. Files restored to the previous names.");
+    });
+
+    applyAi();
+    setBackend("openai");
+    renderSearch();
+    renderOrg();
+    applyRoute();
+    if (capture) clock.textContent = "13:15";
+  })();
+  </script>
+</body>
+</html>
