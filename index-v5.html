@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-ember theme-joc">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JociTube</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      if (p.has("capture")) document.documentElement.classList.add("capture");
+      var map = { joc: "ember", "theme-joc": "ember", default: "cream" };
+      var q = p.get("look") || p.get("theme") || "";
+      var id = map[q] || q;
+      if (["ember", "cream", "neon", "chrome"].indexOf(id) === -1) {
+        try { id = localStorage.getItem("jocitube-look") || ""; } catch (e) { id = ""; }
+        id = map[id] || id;
+      }
+      if (["ember", "cream", "neon", "chrome"].indexOf(id) === -1) id = "ember";
+      var h = document.documentElement;
+      h.classList.remove("theme-ember", "theme-cream", "theme-neon", "theme-chrome", "theme-joc");
+      h.classList.add("theme-" + id);
+      if (id === "ember") h.classList.add("theme-joc");
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0E0B0A;
+      --surface: #1C1614;
+      --surface-2: #2A211E;
+      --text: #F5E9DC;
+      --text-muted: #B9A79A;
+      --primary: #B8321F;
+      --on-primary: #FFFFFF;
+      --accent: #FF7A2F;
+      --on-accent: #1A0A06;
+      --accent-2: #E0452B;
+      --dial: #FFB347;
+      --divider: #8E8A86;
+      --error: #FF8A7A;
+      --on-error: #1A0A06;
+      --success: #7BD88F;
+      --focus-ring: #FF7A2F;
+      --stroke-1: #E0452B;
+      --stroke-2: #FF7A2F;
+      --stroke-3: #FFB347;
+      --grille-dot: #8E8A86;
+      --grille-opacity: 0.08;
+      --header: #0E0B0A;
+      --on-header: #F5E9DC;
+      --scrim: rgba(14,11,10,0.72);
+      --primary-container: #2A211E;
+      --on-primary-container: #F5E9DC;
+      --surface-container: #1C1614;
+      --surface-container-high: #2A211E;
+      --on-surface: #F5E9DC;
+      --on-surface-variant: #B9A79A;
+      --outline: #8E8A86;
+      --flame: #FF7A2F;
+      --on-flame: #1A0A06;
+      --gold: #FFB347;
+      --ember: #E0452B;
+      --chrome: #8E8A86;
+      --warn: #FFB347;
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 999px;
+      --font: Roboto, system-ui, sans-serif;
+    }
+    html.theme-ember, html.theme-joc, html.joc {
+      --bg: #0E0B0A;
+      --surface: #1C1614;
+      --surface-2: #2A211E;
+      --text: #F5E9DC;
+      --text-muted: #B9A79A;
+      --primary: #B8321F;
+      --on-primary: #FFFFFF;
+      --accent: #FF7A2F;
+      --on-accent: #1A0A06;
+      --accent-2: #E0452B;
+      --dial: #FFB347;
+      --divider: #8E8A86;
+      --error: #FF8A7A;
+      --on-error: #1A0A06;
+      --success: #7BD88F;
+      --focus-ring: #FF7A2F;
+      --stroke-1: #E0452B;
+      --stroke-2: #FF7A2F;
+      --stroke-3: #FFB347;
+      --grille-dot: #8E8A86;
+      --grille-opacity: 0.08;
+      --header: #0E0B0A;
+      --on-header: #F5E9DC;
+      --scrim: rgba(14,11,10,0.72);
+      --primary-container: #2A211E;
+      --on-primary-container: #F5E9DC;
+      --surface-container: #1C1614;
+      --surface-container-high: #2A211E;
+      --on-surface: #F5E9DC;
+      --on-surface-variant: #B9A79A;
+      --outline: #8E8A86;
+      --flame: #FF7A2F;
+      --on-flame: #1A0A06;
+      --gold: #FFB347;
+      --ember: #E0452B;
+      --chrome: #8E8A86;
+      --warn: #FFB347;
+    }
+
+    html.theme-cream {
+      --bg: #F3E9D8;
+      --surface: #FBF6EE;
+      --surface-2: #E8DCC8;
+      --text: #2C1A10;
+      --text-muted: #5A3A22;
+      --primary: #B3261E;
+      --on-primary: #FFFFFF;
+      --accent: #C98A1B;
+      --on-accent: #2C1A10;
+      --accent-2: #8B3A1F;
+      --dial: #5A3A22;
+      --divider: #6B5B48;
+      --error: #BA1A1A;
+      --on-error: #FFFFFF;
+      --success: #1F6B40;
+      --focus-ring: #B3261E;
+      --stroke-1: #B3261E;
+      --stroke-2: #8B3A1F;
+      --stroke-3: #C98A1B;
+      --grille-dot: #CDBFA8;
+      --grille-opacity: 0.12;
+      --header: #F3E9D8;
+      --on-header: #2C1A10;
+      --scrim: rgba(44,26,16,0.40);
+      --primary-container: #F0D4C4;
+      --on-primary-container: #2C1A10;
+      --surface-container: #FBF6EE;
+      --surface-container-high: #E8DCC8;
+      --on-surface: #2C1A10;
+      --on-surface-variant: #5A3A22;
+      --outline: #6B5B48;
+      --flame: #C98A1B;
+      --on-flame: #2C1A10;
+      --gold: #5A3A22;
+      --ember: #8B3A1F;
+      --chrome: #6B5B48;
+      --warn: #5A3A22;
+    }
+
+    html.theme-neon {
+      --bg: #0B0B0C;
+      --surface: #151314;
+      --surface-2: #1E1919;
+      --text: #F5F2F0;
+      --text-muted: #A8A29E;
+      --primary: #FF2D2D;
+      --on-primary: #1A0A06;
+      --accent: #FF7A00;
+      --on-accent: #1A0A06;
+      --accent-2: #FF2D2D;
+      --dial: #FFB347;
+      --divider: #A8ADB3;
+      --error: #FF8A7A;
+      --on-error: #1A0A06;
+      --success: #7BD88F;
+      --focus-ring: #FF7A00;
+      --stroke-1: #FF2D2D;
+      --stroke-2: #FF7A00;
+      --stroke-3: #FFB347;
+      --grille-dot: #A8ADB3;
+      --grille-opacity: 0.14;
+      --header: #0B0B0C;
+      --on-header: #F5F2F0;
+      --scrim: rgba(11,11,12,0.80);
+      --primary-container: #3A1010;
+      --on-primary-container: #F5F2F0;
+      --surface-container: #151314;
+      --surface-container-high: #1E1919;
+      --on-surface: #F5F2F0;
+      --on-surface-variant: #A8A29E;
+      --outline: #A8ADB3;
+      --flame: #FF7A00;
+      --on-flame: #1A0A06;
+      --gold: #FFB347;
+      --ember: #FF2D2D;
+      --chrome: #A8ADB3;
+      --warn: #FFB347;
+    }
+
+    html.theme-chrome {
+      --bg: #1A1C1E;
+      --surface: #2B2D30;
+      --surface-2: #35383C;
+      --text: #F2F3F5;
+      --text-muted: #B4B8BE;
+      --primary: #D7262E;
+      --on-primary: #FFFFFF;
+      --accent: #FF7A7A;
+      --on-accent: #1A1C1E;
+      --accent-2: #D7262E;
+      --dial: #C9CDD2;
+      --divider: #C9CDD2;
+      --error: #FF8A80;
+      --on-error: #1A1C1E;
+      --success: #5FCB8A;
+      --focus-ring: #C9CDD2;
+      --stroke-1: #D7262E;
+      --stroke-2: #D7262E;
+      --stroke-3: #D7262E;
+      --grille-dot: #C9CDD2;
+      --grille-opacity: 0.10;
+      --header: #1A1C1E;
+      --on-header: #F2F3F5;
+      --scrim: rgba(26,28,30,0.72);
+      --primary-container: #5A181C;
+      --on-primary-container: #F2F3F5;
+      --surface-container: #2B2D30;
+      --surface-container-high: #35383C;
+      --on-surface: #F2F3F5;
+      --on-surface-variant: #B4B8BE;
+      --outline: #C9CDD2;
+      --flame: #FF7A7A;
+      --on-flame: #1A1C1E;
+      --gold: #C9CDD2;
+      --ember: #D7262E;
+      --chrome: #C9CDD2;
+      --warn: #C9CDD2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: var(--font); background: #C8C2BE; color: var(--on-surface); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .desktop-note { font: 400 13px/18px var(--font); color: #534341; text-align: center; max-width: 390px; }
+    .phone, .status, .app-bar, .nav, .row, .look-row, .filled-btn, .tonal-btn, .card-info, .mini, .mini-body, .mini-face, .sheet, .home-search, .bar, .bar > span, .switch-track, .screen, .group {
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .phone { width: 390px; height: 844px; background: var(--bg); position: relative; overflow: hidden; box-shadow: 0 16px 48px rgba(28,27,27,0.28); color: var(--on-surface); }
+    html.capture body { background: #000; display: block; min-height: 0; }
+    html.capture .desktop-note { display: none; }
+    html.capture .phone { box-shadow: none; margin: 0; }
+    .status { position: absolute; top: 0; left: 0; right: 0; z-index: 4; height: 48px; padding: 0 24px 10px 28px; display: flex; align-items: flex-end; justify-content: space-between; background: var(--header); color: var(--on-header); }
+    .status-time { font: 500 14px/16px var(--font); position: relative; z-index: 1; background: var(--header); }
+    .status-icons { display: flex; align-items: center; gap: 6px; position: relative; z-index: 1; background: var(--header); }
+    .status-icons svg { fill: currentColor; display: block; }
+    .app-bar { background: var(--header); color: var(--on-header); padding: 0 4px 12px 4px; min-height: 48px; display: flex; align-items: center; position: relative; }
+    .wordmark { font: 600 22px/28px var(--font); padding: 0 12px; position: relative; z-index: 1; background: var(--header); }
+    .wordmark span { font-weight: 500; opacity: 0.92; }
+    .bar-title { font: 600 16px/24px var(--font); flex: 1; min-width: 0; position: relative; z-index: 1; }
+    .screen { display: none; position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding-bottom: 114px; overflow: hidden; }
+    .screen.active { display: flex; flex-direction: column; }
+    .screen-body { flex: 1; overflow: auto; overscroll-behavior: contain; padding-bottom: 24px; }
+    .icon-btn { width: 48px; height: 48px; flex: 0 0 48px; border: 0; background: transparent; color: inherit; border-radius: var(--radius-full); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+    .icon-btn svg, .filled-btn svg { fill: currentColor; display: block; }
+    .icon-btn:focus-visible, .filled-btn:focus-visible, .look-row:focus-visible, .nav-btn:focus-visible, .home-search:focus-visible, .sheet-close:focus-visible {
+      outline: 2px solid var(--focus-ring); outline-offset: 2px;
+    }
+    .text-btn { min-width: 48px; min-height: 48px; padding: 0 12px; border: 0; background: transparent; color: var(--accent); font: 500 14px/20px var(--font); border-radius: var(--radius-sm); cursor: pointer; }
+    html.theme-cream .text-btn { color: var(--primary); }
+    .filled-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); font: 500 14px/20px var(--font); cursor: pointer; }
+    .tonal-btn { height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--primary-container); color: var(--on-primary-container); font: 500 14px/20px var(--font); cursor: pointer; }
+    .section-label { padding: 16px 16px 8px; font: 500 14px/20px var(--font); color: var(--on-surface-variant); }
+    .hint { padding: 0 16px 12px; font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
+    .list { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 72px; padding: 8px 12px; background: var(--surface-container); border-radius: var(--radius-md); border: 0; width: 100%; text-align: left; color: inherit; font: inherit; }
+    html.theme-ember .row, html.theme-joc .row, html.theme-cream .row, html.theme-neon .row, html.theme-chrome .row {
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--divider) 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--divider) 40%, transparent);
+    }
+    .title { font: 500 16px/24px var(--font); letter-spacing: 0.15px; }
+    .sub { font: 400 14px/20px var(--font); color: var(--on-surface-variant); }
+    .wrap { white-space: normal; }
+    .thumb { width: 56px; height: 56px; border-radius: var(--radius-sm); background: linear-gradient(135deg,#C4A56A,#7A5A28); }
+    .thumb.t2 { background: linear-gradient(135deg,#8FA38A,#3F6B52); }
+    .thumb.t5 { background: linear-gradient(135deg,#A78A9A,#5A3C4C); }
+    .home-search { margin: 12px 16px 8px; height: 48px; width: calc(100% - 32px); padding: 0 16px; border: 0; border-radius: var(--radius-full); background: var(--surface-container-high); color: var(--on-surface); font: 400 16px/24px var(--font); }
+    .home-links { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 114px; padding: 0 4px 34px; background: var(--surface-container); display: flex; align-items: stretch; border-top: 1px solid color-mix(in srgb, var(--outline) 30%, transparent); z-index: 4; }
+    .nav-btn { flex: 1; border: 0; background: transparent; color: var(--on-surface-variant); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 12px/16px var(--font); letter-spacing: 0.5px; cursor: pointer; min-height: 80px; position: relative; }
+    .nav-btn svg { fill: currentColor; position: relative; z-index: 1; }
+    .nav-btn.active { color: var(--accent); }
+    html.theme-cream .nav-btn.active { color: var(--primary); }
+    html.theme-neon .nav-btn.active { color: var(--accent); }
+    html.theme-chrome .nav-btn.active { color: var(--accent); }
+    .home-indicator { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 108px; height: 4px; border-radius: 2px; background: var(--on-surface); opacity: 0.35; pointer-events: none; }
+    .card-info { margin: 16px 16px 12px; padding: 16px; background: var(--surface-container); border-radius: var(--radius-md); }
+    .bar { height: 4px; border-radius: var(--radius-full); background: var(--surface-container-high); overflow: hidden; margin: 8px 0; }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+    html.theme-ember .bar > span, html.theme-joc .bar > span, html.theme-neon .bar > span {
+      background: linear-gradient(90deg, var(--stroke-1), var(--stroke-2), var(--stroke-3));
+    }
+    html.theme-cream .bar > span { background: var(--primary); }
+    html.theme-chrome .bar > span { background: var(--accent); }
+    .pct { font: 500 14px/20px var(--font); color: var(--dial); }
+    .mini { margin: 16px 16px 8px; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-container); }
+    .mini-face { height: 36px; position: relative; background: var(--header); }
+    .mini-body { padding: 12px 16px 16px; background: var(--surface-container); position: relative; z-index: 1; }
+    .dial { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--divider); position: relative; flex: 0 0 56px; background: var(--bg); }
+    .dial-tick { position: absolute; left: 50%; top: 4px; width: 1px; height: 6px; background: var(--divider); transform-origin: 50% 24px; }
+    .dial-needle { position: absolute; left: 50%; bottom: 50%; width: 2px; height: 18px; background: var(--accent); transform-origin: 50% 100%; border-radius: 1px; }
+    html.theme-chrome .dial-needle { background: var(--divider); }
+    .dial-hub { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--divider); }
+    .saved { font: 500 12px/16px var(--font); color: var(--success); display: inline-flex; align-items: center; gap: 4px; position: relative; }
+    .look-row .meta { min-width: 0; }
+    .look-row .title, .look-row .sub { display: block; }
+    .look-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 8px; min-height: 72px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface-container); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .swatch { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--divider) 50%, transparent); flex: 0 0 32px; margin: 0 8px; }
+    .pip { width: 12px; height: 12px; border-radius: 50%; }
+    .sel { display: none; align-items: center; gap: 4px; color: var(--accent); font: 500 12px/16px var(--font); }
+    html.theme-cream .sel { color: var(--primary); }
+    .look-row[aria-checked="true"] .sel { display: inline-flex; }
+    .sel svg { fill: currentColor; }
+    .actions { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 8px; }
+    .actions .filled-btn { width: 100%; }
+    .scrim { display: none; position: absolute; inset: 0; background: var(--scrim); z-index: 6; }
+    .scrim.show { display: block; }
+    .sheet { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface-container); border-radius: 28px 28px 0 0; padding: 12px 16px 40px; }
+    .sheet.show { display: block; }
+    .sheet-head { display: flex; align-items: center; min-height: 48px; }
+    .sheet-head h2 { font: 600 16px/24px var(--font); flex: 1; padding-left: 8px; }
+    .sheet-close { width: 48px; height: 48px; border: 0; background: transparent; color: var(--on-surface); border-radius: var(--radius-full); cursor: pointer; }
+    .sheet .look-row { margin-bottom: 8px; }
+    .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    /* Grille on header / mini face only. Text sits on a solid scrim. */
+    .status, .app-bar, .mini-face { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--divider) 40%, transparent); }
+    .status::before, .app-bar::before, .mini-face::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--grille-dot) calc(var(--grille-opacity) * 100%), transparent) 1px, transparent 1.25px);
+      background-size: 6px 6px;
+      background-color: var(--header);
+    }
+    html.theme-chrome .mini-face::before { display: none; } /* grille on header/splash only */
+    .brush-wordmark, .brush-tab, .brush-flick { display: none; }
+    html.theme-ember .brush-wordmark, html.theme-joc .brush-wordmark, html.theme-cream .brush-wordmark, html.theme-neon .brush-wordmark {
+      display: block; position: absolute; left: 12px; bottom: 2px; width: 168px; height: 14px; z-index: 0; pointer-events: none;
+    }
+    html.theme-ember .brush-tab, html.theme-joc .brush-tab, html.theme-cream .brush-tab, html.theme-neon .brush-tab {
+      display: none; position: absolute; left: 50%; bottom: 10px; width: 44px; height: 10px; margin-left: -22px; z-index: 0; pointer-events: none;
+    }
+    html.theme-ember .nav-btn.active .brush-tab, html.theme-joc .nav-btn.active .brush-tab,
+    html.theme-cream .nav-btn.active .brush-tab, html.theme-neon .nav-btn.active .brush-tab { display: block; }
+    html.theme-neon .nav-btn.active { filter: drop-shadow(0 0 6px var(--accent)); }
+    html.theme-chrome .brush-wordmark, html.theme-chrome .brush-tab { display: none !important; }
+    .brush-flick { position: absolute; left: 0; top: 50%; width: 72px; height: 10px; margin-top: -5px; pointer-events: none; opacity: 0; }
+    html.theme-ember .brush-flick, html.theme-joc .brush-flick, html.theme-neon .brush-flick, html.theme-chrome .saved .brush-flick {
+      display: block; animation: flick 0.7s ease 1;
+    }
+    @keyframes flick { 0% { opacity: 0; transform: translateX(-8px); } 35% { opacity: 1; transform: translateX(4px); } 100% { opacity: 0; transform: translateX(16px); } }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+      html.theme-neon .nav-btn.active { filter: none; }
+      .brush-flick { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <p class="desktop-note">JociTube v5 mockup — four looks (Ember, Cream, Neon, Chrome). 390×844. v1–v4 files are unchanged.</p>
+  <div class="phone" id="phone">
+    <div class="status">
+      <div class="status-time" id="clock">13:15</div>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 5c-4.5 0-8.3 2.1-10.7 5.4l1.5 1.5C5 9.2 8.3 7.4 12 7.4s7 1.8 9.2 4.5l1.5-1.5C20.3 7.1 16.5 5 12 5zm0 10.6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 17h3V7H2v10zm5 4h3V3H7v18zm5-8h3V7h-3v6zm5 4h3V7h-3v10z"/></svg>
+        <svg width="22" height="16" viewBox="0 0 24 16"><path d="M1 4h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H1a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm19 3h2v6h-2V7zM2 6v8h16V6H2z"/></svg>
+      </div>
+    </div>
+
+    <div id="screen-home" class="screen">
+      <div class="app-bar">
+        <div class="wordmark">Joci<span>Tube</span></div>
+        <div style="flex:1"></div>
+        <button type="button" class="icon-btn" id="btn-palette" aria-label="Appearance">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h1.5A1.5 1.5 0 0 0 15 19.5V18a2 2 0 0 1 2-2h.5A4.5 4.5 0 0 0 22 11.5 9.5 9.5 0 0 0 12 3zm-5 8.5A1.5 1.5 0 1 1 8.5 10 1.5 1.5 0 0 1 7 11.5zM9 8a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 9 8zm6 0a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 15 8zm2.5 3.5A1.5 1.5 0 1 1 19 10a1.5 1.5 0 0 1-1.5 1.5zM12 7A1.5 1.5 0 1 1 13.5 5.5 1.5 1.5 0 0 1 12 7z"/></svg>
+        </button>
+      </div>
+      <div class="screen-body">
+        <input class="home-search" type="search" placeholder="Search or paste a link" aria-label="Search or paste a link">
+        <div class="home-links">
+          <button type="button" class="row" data-go="downloads" style="cursor:pointer"><div class="thumb t2"></div><div class="meta"><div class="title">Downloads</div><div class="sub">Progress, Saved, and the tuning dial</div></div></button>
+          <button type="button" class="row" data-go="settings" style="cursor:pointer"><div class="thumb t5"></div><div class="meta"><div class="title">Appearance</div><div class="sub">Four looks — tap to preview</div></div></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-downloads" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <div class="mini">
+          <div class="mini-face" aria-hidden="true"></div>
+          <div class="mini-body">
+            <div class="title">Now playing</div>
+            <div class="sub wrap">Rain sounds for sleep</div>
+          </div>
+        </div>
+        <div class="section-label">Active</div>
+        <div class="list" style="padding-bottom:8px">
+          <div class="row">
+            <div class="dial" id="jazz-dial" aria-hidden="true"></div>
+            <div class="meta">
+              <div class="title">Late Night Jazz Mix</div>
+              <div class="pct">62% · 4.1 MB of 6.6 MB · MP3</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label">Done</div>
+        <div class="list">
+          <div class="row">
+            <div class="thumb t5"></div>
+            <div class="meta">
+              <div class="title">Rain sounds for sleep</div>
+              <div class="sub"><span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>Saved · 8.2 MB · MP3</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-info">
+          <div class="title">Copy to card</div>
+          <div class="sub wrap">StarGurus · 5 of 6 files</div>
+          <div class="bar" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="Copy progress"><span style="width:42%"></span></div>
+          <div class="pct">42% · do not remove the card</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="filled-btn">Copy playlist</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+      <div class="app-bar"><div class="wordmark">Joci<span>Tube</span></div></div>
+      <div class="screen-body">
+        <div class="section-label">Appearance</div>
+        <p class="hint">Tap a look to preview it at once. Your choice is saved on this phone.</p>
+        <div class="list" id="look-list"></div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav-btn active" data-nav="home" aria-label="Home" aria-current="page">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>Home
+      </button>
+      <button class="nav-btn" data-nav="downloads" aria-label="Downloads">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM11 4v8.2L8.4 9.6 7 11l5 5 5-5-1.4-1.4L13 12.2V4h-2z"/></svg>Downloads
+      </button>
+      <button class="nav-btn" data-nav="settings" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19.1 12.9a7.4 7.4 0 0 0 0-1.8l2-1.6-2-3.4-2.5.5a7 7 0 0 0-1.5-.9L14.6 3h-5.2L8.9 5.7a7 7 0 0 0-1.5.9l-2.5-.5-2 3.4 2 1.6a7.4 7.4 0 0 0 0 1.8l-2 1.6 2 3.4 2.5-.5a7 7 0 0 0 1.5.9L9.4 21h5.2l.5-2.7a7 7 0 0 0 1.5-.9l2.5.5 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>Settings
+      </button>
+      <div class="home-indicator" aria-hidden="true"></div>
+    </nav>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <div class="sheet" id="look-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+      <div class="sheet-head">
+        <h2 id="sheet-title">Appearance</h2>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="Close">
+          <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+        </button>
+      </div>
+      <div id="sheet-list"></div>
+    </div>
+    <div class="live" id="live" aria-live="polite"></div>
+  </div>
+  <script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var capture = params.has("capture");
+    var clock = document.getElementById("clock");
+    function tick() {
+      if (capture) { clock.textContent = "13:15"; return; }
+      clock.textContent = new Date().toLocaleTimeString("en-CA", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Los_Angeles" });
+    }
+    tick();
+    if (!capture) setInterval(tick, 10000);
+
+    var LOOKS = [
+      { id: "ember", name: "JOC Ember", mood: "Dark radio body, cream type, and ember brush strokes.", bg: "#0E0B0A", pip: "#B8321F" },
+      { id: "cream", name: "Retro Dial", mood: "Warm cream and walnut, nostalgic like a vintage portable.", bg: "#F3E9D8", pip: "#B3261E" },
+      { id: "neon", name: "Neon Ember", mood: "Bold black, hot red and orange, with a glow only on the active tab.", bg: "#0B0B0C", pip: "#FF2D2D" },
+      { id: "chrome", name: "Chrome Minimal", mood: "Calm gunmetal and a single red, the quietest of the four.", bg: "#1A1C1E", pip: "#D7262E" }
+    ];
+    var MAP = { joc: "ember", "theme-joc": "ember", default: "cream" };
+
+    function currentLook() {
+      var cls = document.documentElement.className;
+      if (/\btheme-cream\b/.test(cls)) return "cream";
+      if (/\btheme-neon\b/.test(cls)) return "neon";
+      if (/\btheme-chrome\b/.test(cls)) return "chrome";
+      return "ember";
+    }
+
+    function applyLook(id, persist) {
+      if (LOOKS.every(function (l) { return l.id !== id; })) id = "ember";
+      var h = document.documentElement;
+      h.classList.remove("theme-ember", "theme-cream", "theme-neon", "theme-chrome", "theme-joc");
+      h.classList.add("theme-" + id);
+      if (id === "ember") h.classList.add("theme-joc");
+      if (persist && !capture) {
+        try { localStorage.setItem("jocitube-look", id); } catch (e) {}
+      }
+      renderLooks();
+      announce(LOOKS.filter(function (l) { return l.id === id; })[0].name + " look");
+    }
+
+    var CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
+    function lookRows(selected) {
+      return LOOKS.map(function (l) {
+        var on = l.id === selected;
+        return '<button type="button" class="look-row" role="radio" aria-checked="' + on + '" data-look="' + l.id + '">' +
+          '<span class="swatch" style="background:' + l.bg + '"><span class="pip" style="background:' + l.pip + '"></span></span>' +
+          '<span class="meta"><span class="title">' + l.name + '</span><span class="sub wrap">' + l.mood + '</span></span>' +
+          '<span class="sel">' + CHECK + ' Selected</span></button>';
+      }).join("");
+    }
+    function renderLooks() {
+      var id = currentLook();
+      document.getElementById("look-list").innerHTML = lookRows(id);
+      document.getElementById("sheet-list").innerHTML = lookRows(id);
+    }
+    function announce(m) { document.getElementById("live").textContent = m; }
+
+    var BRUSH = '<svg class="brush-wordmark" aria-hidden="true" viewBox="0 0 180 16" width="180" height="16"><defs><linearGradient id="g-br-ID" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--stroke-1)"/><stop offset="0.55" stop-color="var(--stroke-2)"/><stop offset="1" stop-color="var(--stroke-3)"/></linearGradient></defs><path d="M3 10 C 28 3, 58 14, 92 8 S 140 3, 177 11" fill="none" stroke="url(#g-br-ID)" stroke-width="5" stroke-linecap="round"/></svg>';
+    var TAB = '<svg class="brush-tab" aria-hidden="true" viewBox="0 0 44 10" width="44" height="10"><path d="M2 6 C 10 2, 20 8, 30 5 S 40 3, 42 6" fill="none" stroke="var(--stroke-2)" stroke-width="3.5" stroke-linecap="round"/></svg>';
+    var FLICK = '<svg class="brush-flick" aria-hidden="true" viewBox="0 0 72 10"><path d="M1 6 C 16 2, 28 8, 48 4 S 68 3, 71 6" fill="none" stroke="var(--stroke-2)" stroke-width="3" stroke-linecap="round"/></svg>';
+    var brushN = 0;
+    function decorate() {
+      document.querySelectorAll(".app-bar, .mini-face").forEach(function (el) {
+        if (!el.querySelector(".brush-wordmark")) {
+          brushN += 1;
+          el.insertAdjacentHTML("afterbegin", BRUSH.replace(/ID/g, String(brushN)));
+        }
+      });
+      document.querySelectorAll(".nav-btn").forEach(function (el) {
+        if (!el.querySelector(".brush-tab")) el.insertAdjacentHTML("afterbegin", TAB);
+      });
+      document.querySelectorAll(".saved").forEach(function (el) {
+        if (!el.querySelector(".brush-flick")) el.insertAdjacentHTML("afterbegin", FLICK);
+      });
+    }
+    function buildDial(el, pct) {
+      el.innerHTML = "";
+      for (var i = 0; i < 11; i++) {
+        var t = document.createElement("span");
+        t.className = "dial-tick";
+        t.style.transform = "rotate(" + (-60 + i * 12) + "deg)";
+        el.appendChild(t);
+      }
+      var n = document.createElement("span");
+      n.className = "dial-needle";
+      n.style.transform = "rotate(" + (-60 + 120 * pct / 100) + "deg)";
+      el.appendChild(n);
+      var h = document.createElement("span");
+      h.className = "dial-hub";
+      el.appendChild(h);
+    }
+
+    function openSheet() {
+      document.getElementById("look-sheet").classList.add("show");
+      document.getElementById("look-sheet").hidden = false;
+      document.getElementById("scrim").classList.add("show");
+      document.getElementById("scrim").hidden = false;
+    }
+    function closeSheet() {
+      document.getElementById("look-sheet").classList.remove("show");
+      document.getElementById("look-sheet").hidden = true;
+      document.getElementById("scrim").classList.remove("show");
+      document.getElementById("scrim").hidden = true;
+    }
+    function showScreen(name) {
+      if (name === "sheet") name = "home";
+      document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+      var map = { home: "screen-home", settings: "screen-settings", downloads: "screen-downloads" };
+      document.getElementById(map[name] || "screen-home").classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        var on = b.getAttribute("data-nav") === name;
+        b.classList.toggle("active", on);
+        if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+    }
+    function go(name) {
+      if (location.hash !== "#" + name) history.pushState(null, "", "#" + name);
+      applyRoute();
+    }
+    function applyRoute() {
+      var name = (location.hash || "#home").replace(/^#/, "").split("?")[0] || "home";
+      closeSheet();
+      showScreen(name === "sheet" ? "home" : name);
+      if (name === "sheet") openSheet();
+    }
+
+    document.getElementById("phone").addEventListener("click", function (e) {
+      var nav = e.target.closest(".nav-btn");
+      if (nav) { go(nav.getAttribute("data-nav")); return; }
+      var g = e.target.closest("[data-go]");
+      if (g) { go(g.getAttribute("data-go")); return; }
+      var look = e.target.closest("[data-look]");
+      if (look) {
+        applyLook(look.getAttribute("data-look"), true);
+        return;
+      }
+    });
+    document.getElementById("btn-palette").addEventListener("click", function () { go("sheet"); });
+    document.getElementById("sheet-close").addEventListener("click", function () { closeSheet(); history.pushState(null, "", "#home"); });
+    document.getElementById("scrim").addEventListener("click", function () { document.getElementById("sheet-close").click(); });
+    window.addEventListener("hashchange", applyRoute);
+
+    decorate();
+    buildDial(document.getElementById("jazz-dial"), 62);
+    renderLooks();
+    applyRoute();
+    if (capture) clock.textContent = "13:15";
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+{
+  "defaultTheme": "ember",
+  "lightThemes": [
+    "cream"
+  ],
+  "persistKey": "jocitube-look",
+  "cssClasses": {
+    "ember": "theme-ember",
+    "cream": "theme-cream",
+    "neon": "theme-neon",
+    "chrome": "theme-chrome"
+  },
+  "migration": {
+    "joc": "ember",
+    "theme-joc": "ember",
+    "default": "cream"
+  },
+  "sourceOfTruth": {
+    "ember": "joc-theme.md hexes, not VISUAL-DIRECTION-v3.md look A",
+    "cream": "VISUAL-DIRECTION-v3.md look B, with contrast fixes",
+    "neon": "VISUAL-DIRECTION-v3.md look C, with contrast fixes",
+    "chrome": "VISUAL-DIRECTION-v3.md look D, with contrast fixes"
+  },
+  "themes": {
+    "ember": {
+      "id": "ember",
+      "displayName": "JOC Ember",
+      "mood": "Dark radio body, cream type, and ember brush strokes.",
+      "mode": "dark",
+      "default": true,
+      "cssClass": "theme-ember",
+      "aliases": [
+        "theme-joc",
+        "joc"
+      ],
+      "tokens": {
+        "--bg": "#0E0B0A",
+        "--surface": "#1C1614",
+        "--surface-2": "#2A211E",
+        "--text": "#F5E9DC",
+        "--text-muted": "#B9A79A",
+        "--primary": "#B8321F",
+        "--on-primary": "#FFFFFF",
+        "--accent": "#FF7A2F",
+        "--on-accent": "#1A0A06",
+        "--accent-2": "#E0452B",
+        "--dial": "#FFB347",
+        "--divider": "#8E8A86",
+        "--error": "#FF8A7A",
+        "--on-error": "#1A0A06",
+        "--success": "#7BD88F",
+        "--focus-ring": "#FF7A2F",
+        "--stroke-1": "#E0452B",
+        "--stroke-2": "#FF7A2F",
+        "--stroke-3": "#FFB347",
+        "--grille-dot": "#8E8A86",
+        "--grille-opacity": "0.08",
+        "--header": "#0E0B0A",
+        "--on-header": "#F5E9DC",
+        "--scrim": "rgba(14,11,10,0.72)",
+        "--primary-container": "#2A211E",
+        "--on-primary-container": "#F5E9DC",
+        "--surface-container": "#1C1614",
+        "--surface-container-high": "#2A211E",
+        "--on-surface": "#F5E9DC",
+        "--on-surface-variant": "#B9A79A",
+        "--outline": "#8E8A86",
+        "--flame": "#FF7A2F",
+        "--on-flame": "#1A0A06",
+        "--gold": "#FFB347",
+        "--ember": "#E0452B",
+        "--chrome": "#8E8A86",
+        "--warn": "#FFB347"
+      },
+      "grille": {
+        "dotSizeDp": 2,
+        "pitchDp": 6,
+        "opacity": 0.08,
+        "placement": [
+          "header",
+          "sheet-header",
+          "mini-player",
+          "splash"
+        ],
+        "notBehind": [
+          "lists",
+          "settings",
+          "body-text"
+        ]
+      },
+      "strokeGlow": "none",
+      "source": "joc-theme.md (source of truth for Ember; what the mockup already uses)",
+      "usageNotes": {
+        "--primary": "Filled buttons only. Not body text or 14 dp labels on surfaces. Links use --accent.",
+        "--accent": "Links, active tab, progress, icons. No white text on this fill; use --on-accent.",
+        "--accent-2": "Stroke start and large decorative fills. Not 14 dp text on surface or surface-2.",
+        "--grille-opacity": "0.08 on header, sheet header, mini-player, splash. Never behind lists or body copy above 0.10."
+      }
+    },
+    "cream": {
+      "id": "cream",
+      "displayName": "Retro Dial",
+      "mood": "Warm cream and walnut, nostalgic like a vintage portable.",
+      "mode": "light",
+      "default": false,
+      "cssClass": "theme-cream",
+      "aliases": [],
+      "tokens": {
+        "--bg": "#F3E9D8",
+        "--surface": "#FBF6EE",
+        "--surface-2": "#E8DCC8",
+        "--text": "#2C1A10",
+        "--text-muted": "#5A3A22",
+        "--primary": "#B3261E",
+        "--on-primary": "#FFFFFF",
+        "--accent": "#C98A1B",
+        "--on-accent": "#2C1A10",
+        "--accent-2": "#8B3A1F",
+        "--dial": "#5A3A22",
+        "--divider": "#6B5B48",
+        "--error": "#BA1A1A",
+        "--on-error": "#FFFFFF",
+        "--success": "#1F6B40",
+        "--focus-ring": "#B3261E",
+        "--stroke-1": "#B3261E",
+        "--stroke-2": "#8B3A1F",
+        "--stroke-3": "#C98A1B",
+        "--grille-dot": "#CDBFA8",
+        "--grille-opacity": "0.12",
+        "--header": "#F3E9D8",
+        "--on-header": "#2C1A10",
+        "--scrim": "rgba(44,26,16,0.40)",
+        "--primary-container": "#F0D4C4",
+        "--on-primary-container": "#2C1A10",
+        "--surface-container": "#FBF6EE",
+        "--surface-container-high": "#E8DCC8",
+        "--on-surface": "#2C1A10",
+        "--on-surface-variant": "#5A3A22",
+        "--outline": "#6B5B48",
+        "--flame": "#C98A1B",
+        "--on-flame": "#2C1A10",
+        "--gold": "#5A3A22",
+        "--ember": "#8B3A1F",
+        "--chrome": "#6B5B48",
+        "--warn": "#5A3A22"
+      },
+      "grille": {
+        "dotSizeDp": 2,
+        "pitchDp": 6,
+        "opacity": 0.12,
+        "placement": [
+          "header",
+          "sheet-header",
+          "mini-player",
+          "splash"
+        ],
+        "notBehind": [
+          "lists",
+          "settings",
+          "body-text"
+        ]
+      },
+      "strokeGlow": "none",
+      "source": "VISUAL-DIRECTION-v3.md look B, plus derived surfaces and contrast fixes",
+      "usageNotes": {
+        "--accent": "Decorative strokes and dial needle only. Never text or numbers (2.45:1 on bg).",
+        "--dial": "Walnut, used for percent and size. Do not substitute --accent here.",
+        "--grille-opacity": "0.12 on header, sheet header, mini-player, splash. Decorative only, not an icon colour."
+      }
+    },
+    "neon": {
+      "id": "neon",
+      "displayName": "Neon Ember",
+      "mood": "Bold black, hot red and orange, with a glow only on the active tab.",
+      "mode": "dark",
+      "default": false,
+      "cssClass": "theme-neon",
+      "aliases": [],
+      "tokens": {
+        "--bg": "#0B0B0C",
+        "--surface": "#151314",
+        "--surface-2": "#1E1919",
+        "--text": "#F5F2F0",
+        "--text-muted": "#A8A29E",
+        "--primary": "#FF2D2D",
+        "--on-primary": "#1A0A06",
+        "--accent": "#FF7A00",
+        "--on-accent": "#1A0A06",
+        "--accent-2": "#FF2D2D",
+        "--dial": "#FFB347",
+        "--divider": "#A8ADB3",
+        "--error": "#FF8A7A",
+        "--on-error": "#1A0A06",
+        "--success": "#7BD88F",
+        "--focus-ring": "#FF7A00",
+        "--stroke-1": "#FF2D2D",
+        "--stroke-2": "#FF7A00",
+        "--stroke-3": "#FFB347",
+        "--grille-dot": "#A8ADB3",
+        "--grille-opacity": "0.14",
+        "--header": "#0B0B0C",
+        "--on-header": "#F5F2F0",
+        "--scrim": "rgba(11,11,12,0.80)",
+        "--primary-container": "#3A1010",
+        "--on-primary-container": "#F5F2F0",
+        "--surface-container": "#151314",
+        "--surface-container-high": "#1E1919",
+        "--on-surface": "#F5F2F0",
+        "--on-surface-variant": "#A8A29E",
+        "--outline": "#A8ADB3",
+        "--flame": "#FF7A00",
+        "--on-flame": "#1A0A06",
+        "--gold": "#FFB347",
+        "--ember": "#FF2D2D",
+        "--chrome": "#A8ADB3",
+        "--warn": "#FFB347"
+      },
+      "grille": {
+        "dotSizeDp": 2,
+        "pitchDp": 6,
+        "opacity": 0.14,
+        "placement": [
+          "header",
+          "sheet-header",
+          "mini-player",
+          "splash"
+        ],
+        "notBehind": [
+          "lists",
+          "settings",
+          "body-text"
+        ]
+      },
+      "strokeGlow": "active-tab",
+      "source": "VISUAL-DIRECTION-v3.md look C, plus derived surfaces and contrast fixes",
+      "usageNotes": {
+        "--primary": "Fill and optional link colour. Labels on the fill use --on-primary (#1A0A06), never white.",
+        "--accent": "Links, active tab, icons. No white text on this fill. Glow only on the active tab.",
+        "--surface-2": "Do not lighten above #1E1919 or primary-as-text drops below 4.5:1.",
+        "--grille-opacity": "0.14 on header, sheet header, mini-player, splash only. Off (or at most 0.10 under a scrim) behind body copy."
+      }
+    },
+    "chrome": {
+      "id": "chrome",
+      "displayName": "Chrome Minimal",
+      "mood": "Calm gunmetal and a single red, the quietest of the four.",
+      "mode": "dark",
+      "default": false,
+      "cssClass": "theme-chrome",
+      "aliases": [],
+      "tokens": {
+        "--bg": "#1A1C1E",
+        "--surface": "#2B2D30",
+        "--surface-2": "#35383C",
+        "--text": "#F2F3F5",
+        "--text-muted": "#B4B8BE",
+        "--primary": "#D7262E",
+        "--on-primary": "#FFFFFF",
+        "--accent": "#FF7A7A",
+        "--on-accent": "#1A1C1E",
+        "--accent-2": "#D7262E",
+        "--dial": "#C9CDD2",
+        "--divider": "#C9CDD2",
+        "--error": "#FF8A80",
+        "--on-error": "#1A1C1E",
+        "--success": "#5FCB8A",
+        "--focus-ring": "#C9CDD2",
+        "--stroke-1": "#D7262E",
+        "--stroke-2": "#D7262E",
+        "--stroke-3": "#D7262E",
+        "--grille-dot": "#C9CDD2",
+        "--grille-opacity": "0.10",
+        "--header": "#1A1C1E",
+        "--on-header": "#F2F3F5",
+        "--scrim": "rgba(26,28,30,0.72)",
+        "--primary-container": "#5A181C",
+        "--on-primary-container": "#F2F3F5",
+        "--surface-container": "#2B2D30",
+        "--surface-container-high": "#35383C",
+        "--on-surface": "#F2F3F5",
+        "--on-surface-variant": "#B4B8BE",
+        "--outline": "#C9CDD2",
+        "--flame": "#FF7A7A",
+        "--on-flame": "#1A1C1E",
+        "--gold": "#C9CDD2",
+        "--ember": "#D7262E",
+        "--chrome": "#C9CDD2",
+        "--warn": "#C9CDD2"
+      },
+      "grille": {
+        "dotSizeDp": 2,
+        "pitchDp": 6,
+        "opacity": 0.1,
+        "placement": [
+          "header",
+          "splash"
+        ],
+        "notBehind": [
+          "lists",
+          "settings",
+          "body-text",
+          "sheets"
+        ]
+      },
+      "strokeGlow": "none",
+      "source": "VISUAL-DIRECTION-v3.md look D, plus contrast fixes",
+      "usageNotes": {
+        "--primary": "Filled buttons only (white label). Not 14 dp text. Not icons or bars on surface / surface-2 (fails 3:1). Splash stroke is OK on --bg.",
+        "--accent": "Links, icons, progress and tab indicators on panels. Labels on this fill use --on-accent, never white.",
+        "--stroke-1": "Single red, splash and Saved moment only. No orange or gold tip.",
+        "--grille-opacity": "0.10 across the whole header, optional light grille on splash. No grille on lists or Settings."
+      }
+    }
+  }
+}
